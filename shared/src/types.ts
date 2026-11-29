@@ -76,7 +76,8 @@ export type BankruptcyMode = 'creditor' | 'bankBuyout';
 /** Thẻ cho người rút tự chọn */
 export type CardChoiceKind = 'demolish' | 'gift' | 'festival' | 'swap' | 'teleport';
 
-export type GameMode = 'classic' | 'freestyle';
+/** classic: Cổ điển · freestyle: tiền to, xây ngay · xhcn: Cờ Xã Hội Chủ Nghĩa (tỉnh, 3 ngành, Kho Bạc) */
+export type GameMode = 'classic' | 'freestyle' | 'xhcn';
 
 export type BuildRule = 'combined' | 'color' | 'landing';
 
@@ -128,6 +129,10 @@ export interface PlayerState {
   /** Thứ tự phá sản (1 = phá sản đầu tiên) */
   bankruptOrder?: number;
   stats: PlayerStats;
+  /** Cờ XHCN: số kỳ quyết toán đã qua (Kho Bạc) */
+  settlements?: number;
+  /** Cờ XHCN: đã Đổi Mới (một chiều) */
+  reformed?: boolean;
 }
 
 export interface PropertyState {
@@ -159,7 +164,9 @@ export type DebtReason =
   | 'payEach'
   | 'collectEach'
   | 'loan'
-  | 'casino';
+  | 'casino'
+  /** Cờ XHCN: thâm hụt kỳ quyết toán ở Kho Bạc */
+  | 'settlement';
 
 /** Việc cần làm tiếp sau khi trả hết nợ */
 export type Resume =

@@ -1,0 +1,1007 @@
+{
+  "_comment": "Cờ XHCN — số liệu chuẩn, sinh từ xhcn_sim.py (Cfg). Sửa ở đây thì chạy lại mô phỏng.",
+  "params": {
+    "unit": "tỷ đồng (engine keeps the same integers, UI label \"tỷ\" instead of \"tr\")",
+    "startingCash": 1500,
+    "startingCashRange": [
+      1000,
+      3000
+    ],
+    "levels": {
+      "min": 0,
+      "max": 5,
+      "level5Name": "Trọng điểm Quốc gia"
+    },
+    "yieldFactorsByLevel": [
+      0.3,
+      0.55,
+      0.8,
+      1.05,
+      1.3,
+      1.6
+    ],
+    "upkeepFactorsByLevel": [
+      0.12,
+      0.3,
+      0.48,
+      0.66,
+      0.84,
+      1.05
+    ],
+    "infra": {
+      "price": 200,
+      "yieldPerSettlement": 40,
+      "upkeepPerSettlement": 15,
+      "projectYieldBoostPerInfra": 0.05,
+      "feePerInfraOwned": 25
+    },
+    "imbalanceUpkeepPenaltyPerPoint": 0.1,
+    "linkFeeShareOfProjectYield": 0.25,
+    "pauseRefundShareOfPrice": 0.5,
+    "restartCostShareOfPrice": 0.55,
+    "levelSellRefundShareOfUpgrade": 0.5,
+    "jailFine": 50,
+    "reformCost": 200,
+    "reformTimeoutSec": 15,
+    "allocateTimeoutSec": 30,
+    "plan": {
+      "subsidy": 150,
+      "welfarePerSettlement": 70,
+      "maxImbalance": 2,
+      "allocationsPerSettlement": 2,
+      "priceMult": 1.0,
+      "yieldMult": 1.0,
+      "upkeepMult": 1.0,
+      "cardMult": 1.0,
+      "emulationBonus": 100
+    },
+    "market": {
+      "subsidy": 50,
+      "welfarePerSettlement": 85,
+      "maxImbalance": 3,
+      "allocationsPerSettlement": 3,
+      "priceMult": 1.25,
+      "yieldMult": 1.7,
+      "upkeepMult": 1.5,
+      "cardMult": 1.5,
+      "emulationBonus": 170,
+      "infraFeeMult": 1.5,
+      "marketIndex": "1 + 0.07 × (sum of 2 dice − 7) → 0.65 … 1.35, applied to project yield only"
+    },
+    "emulationSquare": {
+      "minTotalPoints": 3,
+      "maxImbalance": 1
+    },
+    "centralTaxShareOfCash": 0.1,
+    "inflationUpkeepMult": 1.5,
+    "bot": {
+      "reserve": 250,
+      "upgradeExtraReserve": 100,
+      "restartWhenCashAfterAtLeast": 450,
+      "reformAtSettlement": "random 2..5"
+    }
+  },
+  "board": [
+    {
+      "index": 0,
+      "kind": "go",
+      "name": "Kho Bạc – Kỳ Quyết Toán"
+    },
+    {
+      "index": 1,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "HTX Nông Nghiệp",
+      "sector": "NN",
+      "price": 60,
+      "upgradeCost": 50,
+      "yieldByLevel": [
+        18,
+        33,
+        48,
+        63,
+        78,
+        96
+      ],
+      "upkeepByLevel": [
+        7,
+        18,
+        29,
+        40,
+        50,
+        63
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "chest",
+      "name": "Chỉ Thị Trung Ương"
+    },
+    {
+      "index": 3,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Trạm Giống Cây Trồng",
+      "sector": "NN",
+      "price": 60,
+      "upgradeCost": 50,
+      "yieldByLevel": [
+        18,
+        33,
+        48,
+        63,
+        78,
+        96
+      ],
+      "upkeepByLevel": [
+        7,
+        18,
+        29,
+        40,
+        50,
+        63
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "tax",
+      "name": "Nộp Ngân Sách Trung Ương",
+      "rule": "pay 10% of current cash (rounded)"
+    },
+    {
+      "index": 5,
+      "kind": "infra",
+      "originalKind": "transport",
+      "name": "Cảng Biển",
+      "price": 200
+    },
+    {
+      "index": 6,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Xưởng Cơ Khí",
+      "sector": "CN",
+      "price": 100,
+      "upgradeCost": 50,
+      "yieldByLevel": [
+        30,
+        55,
+        80,
+        105,
+        130,
+        160
+      ],
+      "upkeepByLevel": [
+        12,
+        30,
+        48,
+        66,
+        84,
+        105
+      ]
+    },
+    {
+      "index": 7,
+      "kind": "chance",
+      "name": "Biến Động"
+    },
+    {
+      "index": 8,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Nhà Máy Dệt May",
+      "sector": "CN",
+      "price": 100,
+      "upgradeCost": 50,
+      "yieldByLevel": [
+        30,
+        55,
+        80,
+        105,
+        130,
+        160
+      ],
+      "upkeepByLevel": [
+        12,
+        30,
+        48,
+        66,
+        84,
+        105
+      ]
+    },
+    {
+      "index": 9,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Nhà Máy Xi Măng",
+      "sector": "CN",
+      "price": 120,
+      "upgradeCost": 50,
+      "yieldByLevel": [
+        36,
+        66,
+        96,
+        126,
+        156,
+        192
+      ],
+      "upkeepByLevel": [
+        14,
+        36,
+        58,
+        79,
+        101,
+        126
+      ]
+    },
+    {
+      "index": 10,
+      "kind": "jail",
+      "name": "Thanh Tra / Ghé Thăm"
+    },
+    {
+      "index": 11,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Chợ Đầu Mối",
+      "sector": "KT",
+      "price": 140,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        42,
+        77,
+        112,
+        147,
+        182,
+        224
+      ],
+      "upkeepByLevel": [
+        17,
+        42,
+        67,
+        92,
+        118,
+        147
+      ]
+    },
+    {
+      "index": 12,
+      "kind": "project",
+      "originalKind": "utility",
+      "name": "Nhà Máy Thuỷ Điện",
+      "sector": "CN",
+      "price": 150,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        45,
+        82,
+        120,
+        158,
+        195,
+        240
+      ],
+      "upkeepByLevel": [
+        18,
+        45,
+        72,
+        99,
+        126,
+        158
+      ]
+    },
+    {
+      "index": 13,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Cửa Hàng Mậu Dịch",
+      "sector": "KT",
+      "price": 140,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        42,
+        77,
+        112,
+        147,
+        182,
+        224
+      ],
+      "upkeepByLevel": [
+        17,
+        42,
+        67,
+        92,
+        118,
+        147
+      ]
+    },
+    {
+      "index": 14,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Khu Du Lịch Sinh Thái",
+      "sector": "KT",
+      "price": 160,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        48,
+        88,
+        128,
+        168,
+        208,
+        256
+      ],
+      "upkeepByLevel": [
+        19,
+        48,
+        77,
+        106,
+        134,
+        168
+      ]
+    },
+    {
+      "index": 15,
+      "kind": "infra",
+      "originalKind": "transport",
+      "name": "Ga Đường Sắt",
+      "price": 200
+    },
+    {
+      "index": 16,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Cánh Đồng Mẫu Lớn",
+      "sector": "NN",
+      "price": 180,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        54,
+        99,
+        144,
+        189,
+        234,
+        288
+      ],
+      "upkeepByLevel": [
+        22,
+        54,
+        86,
+        119,
+        151,
+        189
+      ]
+    },
+    {
+      "index": 17,
+      "kind": "chest",
+      "name": "Chỉ Thị Trung Ương"
+    },
+    {
+      "index": 18,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Vùng Nuôi Thuỷ Sản",
+      "sector": "NN",
+      "price": 180,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        54,
+        99,
+        144,
+        189,
+        234,
+        288
+      ],
+      "upkeepByLevel": [
+        22,
+        54,
+        86,
+        119,
+        151,
+        189
+      ]
+    },
+    {
+      "index": 19,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Công Trình Thuỷ Lợi",
+      "sector": "NN",
+      "price": 200,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        60,
+        110,
+        160,
+        210,
+        260,
+        320
+      ],
+      "upkeepByLevel": [
+        24,
+        60,
+        96,
+        132,
+        168,
+        210
+      ]
+    },
+    {
+      "index": 20,
+      "kind": "parking",
+      "name": "Hội Nghị Thi Đua"
+    },
+    {
+      "index": 21,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Khu Công Nghiệp",
+      "sector": "CN",
+      "price": 220,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        66,
+        121,
+        176,
+        231,
+        286,
+        352
+      ],
+      "upkeepByLevel": [
+        26,
+        66,
+        106,
+        145,
+        185,
+        231
+      ]
+    },
+    {
+      "index": 22,
+      "kind": "chance",
+      "name": "Biến Động"
+    },
+    {
+      "index": 23,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Nhà Máy Đóng Tàu",
+      "sector": "CN",
+      "price": 220,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        66,
+        121,
+        176,
+        231,
+        286,
+        352
+      ],
+      "upkeepByLevel": [
+        26,
+        66,
+        106,
+        145,
+        185,
+        231
+      ]
+    },
+    {
+      "index": 24,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Khu Liên Hợp Gang Thép",
+      "sector": "CN",
+      "price": 240,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        72,
+        132,
+        192,
+        252,
+        312,
+        384
+      ],
+      "upkeepByLevel": [
+        29,
+        72,
+        115,
+        158,
+        202,
+        252
+      ]
+    },
+    {
+      "index": 25,
+      "kind": "infra",
+      "originalKind": "transport",
+      "name": "Sân Bay",
+      "price": 200
+    },
+    {
+      "index": 26,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Trung Tâm Thương Mại",
+      "sector": "KT",
+      "price": 260,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        78,
+        143,
+        208,
+        273,
+        338,
+        416
+      ],
+      "upkeepByLevel": [
+        31,
+        78,
+        125,
+        172,
+        218,
+        273
+      ]
+    },
+    {
+      "index": 27,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Khu Kinh Tế Cửa Khẩu",
+      "sector": "KT",
+      "price": 260,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        78,
+        143,
+        208,
+        273,
+        338,
+        416
+      ],
+      "upkeepByLevel": [
+        31,
+        78,
+        125,
+        172,
+        218,
+        273
+      ]
+    },
+    {
+      "index": 28,
+      "kind": "project",
+      "originalKind": "utility",
+      "name": "Nhà Máy Lọc Dầu",
+      "sector": "CN",
+      "price": 150,
+      "upgradeCost": 100,
+      "yieldByLevel": [
+        45,
+        82,
+        120,
+        158,
+        195,
+        240
+      ],
+      "upkeepByLevel": [
+        18,
+        45,
+        72,
+        99,
+        126,
+        158
+      ]
+    },
+    {
+      "index": 29,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Ngân Hàng Phát Triển Tỉnh",
+      "sector": "KT",
+      "price": 280,
+      "upgradeCost": 150,
+      "yieldByLevel": [
+        84,
+        154,
+        224,
+        294,
+        364,
+        448
+      ],
+      "upkeepByLevel": [
+        34,
+        84,
+        134,
+        185,
+        235,
+        294
+      ]
+    },
+    {
+      "index": 30,
+      "kind": "goToJail",
+      "name": "Đoàn Thanh Tra Về Tỉnh"
+    },
+    {
+      "index": 31,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Nông Trường Cà Phê",
+      "sector": "NN",
+      "price": 300,
+      "upgradeCost": 200,
+      "yieldByLevel": [
+        90,
+        165,
+        240,
+        315,
+        390,
+        480
+      ],
+      "upkeepByLevel": [
+        36,
+        90,
+        144,
+        198,
+        252,
+        315
+      ]
+    },
+    {
+      "index": 32,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Tổ Hợp Chế Biến Nông Sản",
+      "sector": "NN",
+      "price": 300,
+      "upgradeCost": 200,
+      "yieldByLevel": [
+        90,
+        165,
+        240,
+        315,
+        390,
+        480
+      ],
+      "upkeepByLevel": [
+        36,
+        90,
+        144,
+        198,
+        252,
+        315
+      ]
+    },
+    {
+      "index": 33,
+      "kind": "chest",
+      "name": "Chỉ Thị Trung Ương"
+    },
+    {
+      "index": 34,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Kho Dự Trữ Lương Thực",
+      "sector": "NN",
+      "price": 320,
+      "upgradeCost": 200,
+      "yieldByLevel": [
+        96,
+        176,
+        256,
+        336,
+        416,
+        512
+      ],
+      "upkeepByLevel": [
+        38,
+        96,
+        154,
+        211,
+        269,
+        336
+      ]
+    },
+    {
+      "index": 35,
+      "kind": "infra",
+      "originalKind": "transport",
+      "name": "Đường Cao Tốc",
+      "price": 200
+    },
+    {
+      "index": 36,
+      "kind": "chance",
+      "name": "Biến Động"
+    },
+    {
+      "index": 37,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Khu Kinh Tế Ven Biển",
+      "sector": "KT",
+      "price": 350,
+      "upgradeCost": 200,
+      "yieldByLevel": [
+        105,
+        193,
+        280,
+        368,
+        455,
+        560
+      ],
+      "upkeepByLevel": [
+        42,
+        105,
+        168,
+        231,
+        294,
+        368
+      ]
+    },
+    {
+      "index": 38,
+      "kind": "tax",
+      "name": "Quỹ Phòng Chống Thiên Tai",
+      "amount": 100,
+      "marketAmount": 150
+    },
+    {
+      "index": 39,
+      "kind": "project",
+      "originalKind": "street",
+      "name": "Trung Tâm Tài Chính",
+      "sector": "KT",
+      "price": 400,
+      "upgradeCost": 200,
+      "yieldByLevel": [
+        120,
+        220,
+        320,
+        420,
+        520,
+        640
+      ],
+      "upkeepByLevel": [
+        48,
+        120,
+        192,
+        264,
+        336,
+        420
+      ]
+    }
+  ],
+  "decks": {
+    "directives": {
+      "replaces": "chest (Khí Vận)",
+      "squares": [
+        2,
+        17,
+        33
+      ],
+      "cards": [
+        {
+          "id": "ct1",
+          "text": "Trung ương cấp vốn đầu tư công",
+          "effect": "collect",
+          "amount": 200
+        },
+        {
+          "id": "ct2",
+          "text": "Chương trình nông thôn mới",
+          "effect": "collectPerSector",
+          "sector": "NN",
+          "perPoint": 15
+        },
+        {
+          "id": "ct3",
+          "text": "Chỉ thị tiết kiệm chi thường xuyên",
+          "effect": "payPerSector",
+          "sector": "ALL",
+          "perPoint": 8
+        },
+        {
+          "id": "ct4",
+          "text": "Triệu tập về Kho Bạc",
+          "effect": "advanceTo",
+          "target": 0,
+          "note": "settles on arrival"
+        },
+        {
+          "id": "ct5",
+          "text": "Triệu tập họp kiểm điểm",
+          "effect": "goToJail"
+        },
+        {
+          "id": "ct6",
+          "text": "Miễn kiểm điểm",
+          "effect": "getOutOfJailCard"
+        },
+        {
+          "id": "ct7",
+          "text": "Tương thân tương ái",
+          "effect": "payEach",
+          "amount": 30
+        },
+        {
+          "id": "ct8",
+          "text": "Thí điểm cơ chế đặc thù",
+          "effect": "exemptBalance",
+          "count": 1,
+          "note": "next invest or upgrade skips the balance rule"
+        },
+        {
+          "id": "ct9",
+          "text": "Bằng khen thi đua",
+          "effect": "collectIfBalanced",
+          "amount": 300,
+          "maxImbalance": 1
+        },
+        {
+          "id": "ct10",
+          "text": "Điều chỉnh lương cơ sở",
+          "effect": "payPerHolding",
+          "perHolding": 6,
+          "note": "projects + infra owned"
+        },
+        {
+          "id": "ct11",
+          "text": "Vốn đối ứng",
+          "effect": "freeUpgradeLowest",
+          "note": "drawer picks a project in their lowest sector; respects max level"
+        },
+        {
+          "id": "ct12",
+          "text": "Kiểm toán Nhà nước",
+          "effect": "payShareOfCash",
+          "share": 0.1
+        },
+        {
+          "id": "ct13",
+          "text": "Thu hút đầu tư nước ngoài",
+          "effect": "collectPerSector",
+          "sector": "CN",
+          "perPoint": 15,
+          "marketMult": 1.5
+        },
+        {
+          "id": "ct14",
+          "text": "Kích cầu du lịch",
+          "effect": "collectPerSector",
+          "sector": "KT",
+          "perPoint": 15,
+          "marketMult": 1.5
+        },
+        {
+          "id": "ct15",
+          "text": "Hoàn thành vượt kế hoạch",
+          "effect": "collect",
+          "amount": 100
+        },
+        {
+          "id": "ct16",
+          "text": "Kết nghĩa các tỉnh",
+          "effect": "collectEach",
+          "amount": 20
+        }
+      ]
+    },
+    "shocks": {
+      "replaces": "chance (Cơ Hội)",
+      "squares": [
+        7,
+        22,
+        36
+      ],
+      "allAmountsMultInMarket": 1.5,
+      "cards": [
+        {
+          "id": "bd1",
+          "text": "Bão lũ",
+          "effect": "payPerSector",
+          "sector": "NN",
+          "perPoint": 15
+        },
+        {
+          "id": "bd2",
+          "text": "Hạn mặn",
+          "effect": "payPerSector",
+          "sector": "NN",
+          "perPoint": 12
+        },
+        {
+          "id": "bd3",
+          "text": "Giá nông sản tăng",
+          "effect": "collectPerSector",
+          "sector": "NN",
+          "perPoint": 15
+        },
+        {
+          "id": "bd4",
+          "text": "Xuất khẩu gặp khó",
+          "effect": "payPerSector",
+          "sector": "CN",
+          "perPoint": 12
+        },
+        {
+          "id": "bd5",
+          "text": "Sự cố môi trường",
+          "effect": "pay",
+          "amount": 150
+        },
+        {
+          "id": "bd6",
+          "text": "Dịch bệnh",
+          "effect": "payPerSector",
+          "sector": "ALL",
+          "perPoint": 10
+        },
+        {
+          "id": "bd7",
+          "text": "Được mùa bội thu",
+          "effect": "collect",
+          "amount": 100
+        },
+        {
+          "id": "bd8",
+          "text": "Giải ngân chậm",
+          "effect": "moveBack",
+          "steps": 3
+        },
+        {
+          "id": "bd9",
+          "text": "Thanh tra đột xuất",
+          "effect": "goToJail"
+        },
+        {
+          "id": "bd10",
+          "text": "Lạm phát",
+          "effect": "inflationNext",
+          "note": "next settlement: project+infra upkeep ×1.5, welfare not affected"
+        },
+        {
+          "id": "bd11",
+          "text": "Bất động sản trầm lắng",
+          "effect": "payPerSector",
+          "sector": "KT",
+          "perPoint": 12
+        },
+        {
+          "id": "bd12",
+          "text": "Chuyển giao công nghệ mới",
+          "effect": "collectPerSector",
+          "sector": "CN",
+          "perPoint": 12
+        },
+        {
+          "id": "bd13",
+          "text": "Khách quốc tế tăng",
+          "effect": "collectPerSector",
+          "sector": "KT",
+          "perPoint": 12
+        },
+        {
+          "id": "bd14",
+          "text": "Giải phóng mặt bằng chậm",
+          "effect": "pay",
+          "amount": 100
+        },
+        {
+          "id": "bd15",
+          "text": "Kiều hối về địa phương",
+          "effect": "collect",
+          "amount": 50
+        },
+        {
+          "id": "bd16",
+          "text": "Dư luận về đầu tư dàn trải",
+          "effect": "payPerImbalance",
+          "perPoint": 60
+        }
+      ]
+    }
+  }
+}

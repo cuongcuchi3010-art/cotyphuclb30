@@ -99,7 +99,7 @@ export const rulesSchema = z.object({
   buildRule: z.enum(['combined', 'color', 'landing']).default('combined'),
   festivalSquare: z.boolean().default(false),
   maxFestivals: z.number().int().min(1).max(5).default(3),
-  mode: z.enum(['classic', 'freestyle']).default('classic'),
+  mode: z.enum(['classic', 'freestyle', 'xhcn']).default('classic'),
   goSalary: z.number().int().min(0).max(5000).default(200),
   rentMult: z.number().min(1).max(5).default(2),
   feeMult: z.number().min(1).max(5).default(2),

@@ -8,5 +8,6 @@ export * from './bot.js';
 export * from './protocol.js';
 export * from './data/board.vi.js';
 export * from './data/cards.vi.js';
+export * from './data/board.xhcn.vi.js';
 export * from './discord.js';
 export * from './data/quizCategories.js';

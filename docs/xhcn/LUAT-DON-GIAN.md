@@ -1,0 +1,26 @@
+# Cờ XHCN: luật đơn giản (bản chốt)
+
+Bản này **thay thế** luật ở `SPEC.md` (bản gốc phức tạp, giữ lại để tham khảo). Chủ dự án đã chơi thử bản độc lập
+https://cuongcuchi3010-art.github.io/co-xhcn/ và chốt luật dưới đây.
+Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
+
+1. Mỗi người là Chủ tịch một tỉnh, ngân sách khởi đầu 1.500 tỷ. Tung xúc xắc, đi quanh bàn như Cờ Tỷ Phú.
+2. **Dự án** (24 ô, 8 mỗi ngành CN / NN / KT) và **hạ tầng** (4 ô 5, 15, 25, 35):
+   - Ô trống: đầu tư theo giá trên ô (giá trùng bàn Cổ điển). Mặc định không đấu giá.
+   - Ô dự án của mình: được nâng **1 cấp** mỗi lần dừng, tối đa cấp 3. Giá nâng = `houseCost` của ô cũ (ô 12, 28: 100).
+   - Ô của tỉnh khác: trả **phí** = giá × [0,10; 0,35; 0,70; 1,10] theo cấp. Hạ tầng: 25 × số hạ tầng chủ đang có. Ô thế chấp: miễn phí.
+3. **Kho Bạc (ô 0)**: mỗi lần đi qua hoặc dừng ở đây (kể cả đi tới bằng thẻ), tỉnh quyết toán kỳ k (k tăng 1 mỗi lần):
+   - Thu nhập dự án = Σ giá × [0,20; 0,40; 0,65; 0,90] theo cấp (dự án không thế chấp)
+     × 1,5 nếu đủ 3 ngành × 1,6 nếu đã Đổi Mới.
+   - \+ 40 × số hạ tầng (không thế chấp).
+   - \+ trợ cấp Trung ương 150 (chỉ khi chưa Đổi Mới).
+   - − chi an sinh 150 × k.
+   - Dương thì cộng tiền. Âm thì thành khoản nợ ngân hàng (lý do `settlement`), thiếu thì vào Gom tiền.
+4. **Đủ 3 ngành**: có ít nhất 1 dự án không thế chấp ở mỗi ngành.
+5. **Đổi Mới**: hành động `reform` trong lượt mình, trước khi tung (pha `awaitRoll`). Tốn 200 tỷ, một lần, không quay lại.
+6. **Thiếu tiền**: Gom tiền như cũ: bán cấp (nhận 50% giá nâng) và thế chấp (50% giá). Cộng lại đúng 50% vốn đã bỏ vào,
+   giống "bán cho Trung ương" ở bản độc lập. Vẫn thiếu thì sụp đổ; phá sản luôn kiểu `bankBuyout` (ô về trống).
+7. Ô 4: nộp 10% tiền mặt. Ô 38: nộp 100. Ô 20 Hội Nghị Thi Đua: đủ 3 ngành thì nhận 150. Thanh Tra như Tạm Giữ.
+8. Thẻ: 16 Chỉ Thị Trung Ương (ô 2, 17, 33) + 16 Biến Động (ô 7, 22, 36), nội dung ghi rõ số tiền.
+
+Mô phỏng bản độc lập (bot, 300–400 ván): ván 4 tỉnh khoảng 37 vòng; một tỉnh Đổi Mới trong 4 tỉnh thắng ~26%.

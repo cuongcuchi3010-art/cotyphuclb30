@@ -99,11 +99,12 @@ export const S = {
     rules: 'Luật chơi',
     startingCash: 'Tiền khởi đầu',
     mode: 'Chế độ chơi',
-    modes: { classic: 'Cổ điển', freestyle: 'Freestyle' },
+    modes: { classic: 'Cổ điển', freestyle: 'Freestyle', xhcn: 'Cờ XHCN' },
     modeInfo: {
       classic: 'Luật cờ tỷ phú quen thuộc, tuỳ chỉnh bên dưới.',
       freestyle:
         'Tiền to hơn, mua xong được xây ngay (số nhà tuỳ chọn), ghé lại ô là xây tới 4 nhà, lễ hội ×2–×5, ô EVN thành Sòng Bạc Tiền, ô Viettel thành Đấu Trí, ô Cà Phê thành ô Lễ Hội.',
+      xhcn: 'Mỗi người là Chủ tịch một tỉnh. Đầu tư dự án 3 ngành, qua Kho Bạc thì nhận thu nhập và trừ chi an sinh (tăng dần mỗi kỳ). Đủ 3 ngành thì thu ×1,5. Có thể Đổi Mới. Tỉnh trụ lại cuối cùng thắng.',
     },
     goSalary: 'Tiền qua Khởi Hành',
     rentMult: 'Hệ số tiền thuê',
