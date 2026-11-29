@@ -95,7 +95,7 @@ describe('Cờ XHCN: quyết toán', () => {
     expect(settlementFor(s, pl(s, 'p1'), 3).welfare).toBe(450);
   });
 
-  it('đủ 3 ngành ×1,5, hạ tầng +40, Đổi Mới ×1,6 và mất trợ cấp', () => {
+  it('đủ 3 ngành ×1,5, hạ tầng +40, Tự Chủ Tài Chính ×1,6 và mất trợ cấp', () => {
     const s = xg();
     own(s, 'p1', 1, 6, 11, 5); // 60, 100, 140 → thu 12 + 20 + 28 = 60
     const p = pl(s, 'p1');
@@ -277,12 +277,12 @@ describe('Cờ XHCN: thẻ', () => {
   });
 });
 
-describe('Cờ XHCN: Đổi Mới và sụp đổ', () => {
-  it('Đổi Mới: trừ 200, một chiều, chỉ trước khi tung', () => {
+describe('Cờ XHCN: Tự Chủ Tài Chính và sụp đổ', () => {
+  it('Tự Chủ Tài Chính: trừ 200, một chiều, chỉ trước khi tung', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'reform' }));
     expect(pl(s, 'p1')).toMatchObject({ reformed: true, cash: 1300 });
-    expect(() => act(s, 'p1', { type: 'reform' })).toThrow('Đổi Mới rồi');
+    expect(() => act(s, 'p1', { type: 'reform' })).toThrow('Tự Chủ Tài Chính rồi');
     expect(() => act(s, 'p2', { type: 'reform' })).toThrow();
     expect(() => act(mkGame(), 'p1', { type: 'reform' })).toThrow('Cờ XHCN');
   });
@@ -302,7 +302,7 @@ describe('Cờ XHCN: Đổi Mới và sụp đổ', () => {
 });
 
 describe('Cờ XHCN: bot', () => {
-  it('kỳ Đổi Mới của bot nằm trong 3–6', () => {
+  it('kỳ Tự Chủ Tài Chính của bot nằm trong 3–6', () => {
     for (const id of ['a', 'b', 'bot-1', 'xyz', 'p6']) {
       const k = botReformAt(id);
       expect(k).toBeGreaterThanOrEqual(3);

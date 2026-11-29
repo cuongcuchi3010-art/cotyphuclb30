@@ -104,7 +104,7 @@ export const S = {
       classic: 'Luật cờ tỷ phú quen thuộc, tuỳ chỉnh bên dưới.',
       freestyle:
         'Tiền to hơn, mua xong được xây ngay (số nhà tuỳ chọn), ghé lại ô là xây tới 4 nhà, lễ hội ×2–×5, ô EVN thành Sòng Bạc Tiền, ô Viettel thành Đấu Trí, ô Cà Phê thành ô Lễ Hội.',
-      xhcn: 'Mỗi người là Chủ tịch một tỉnh. Đầu tư dự án 3 ngành, qua Kho Bạc thì nhận thu nhập và trừ chi an sinh (tăng dần mỗi kỳ). Đủ 3 ngành thì thu ×1,5. Có thể Đổi Mới. Tỉnh trụ lại cuối cùng thắng.',
+      xhcn: 'Mỗi người là Chủ tịch một tỉnh. Đầu tư dự án 3 ngành, qua Kho Bạc thì nhận thu nhập và trừ chi an sinh (tăng dần mỗi kỳ). Đủ 3 ngành thì thu ×1,5. Có thể Tự Chủ Tài Chính. Tỉnh trụ lại cuối cùng thắng.',
     },
     xhcnInfo:
       'Cờ XHCN dùng luật riêng: không có lương Khởi Hành (thay bằng quyết toán ở Kho Bạc), dự án nâng tối đa cấp 3, tỉnh sụp đổ thì dự án về trống. Tiền tính bằng tỷ.',

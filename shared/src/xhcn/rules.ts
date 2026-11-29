@@ -20,14 +20,14 @@ export const XHCN = {
   incomeFactors: [0.2, 0.4, 0.65, 0.9],
   /** Phí ghé thăm = giá × hệ số theo cấp */
   feeFactors: [0.1, 0.35, 0.7, 1.1],
-  /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Đổi Mới) */
+  /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Tự Chủ Tài Chính) */
   subsidy: 150,
   /** Chi an sinh = welfare × số thứ tự kỳ */
   welfare: 150,
   /** Đủ 3 ngành: thu nhập dự án × */
   balancedMult: 1.5,
   reformCost: 200,
-  /** Đã Đổi Mới: thu nhập dự án × (mất trợ cấp) */
+  /** Đã Tự Chủ Tài Chính: thu nhập dự án × (mất trợ cấp) */
   reformMult: 1.6,
   infraIncome: 40,
   infraFeePer: 25,
@@ -112,7 +112,7 @@ export interface Settlement {
   k: number;
   /** Tổng thu nhập dự án gốc (chưa nhân) */
   projectBase: number;
-  /** Thu nhập dự án sau khi nhân đủ 3 ngành / Đổi Mới */
+  /** Thu nhập dự án sau khi nhân đủ 3 ngành / Tự Chủ Tài Chính */
   projectIncome: number;
   infraIncome: number;
   subsidy: number;
@@ -147,7 +147,7 @@ export function nextSettlement(s: GameState, p: PlayerState, reformed = !!p.refo
   return settlementFor(s, p, (p.settlements ?? 0) + 1, reformed);
 }
 
-/** Kỳ Đổi Mới của bot (3–6), cố định theo id để mô phỏng tái lập được */
+/** Kỳ Tự Chủ Tài Chính của bot (3–6), cố định theo id để mô phỏng tái lập được */
 export function botReformAt(id: PlayerId): number {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

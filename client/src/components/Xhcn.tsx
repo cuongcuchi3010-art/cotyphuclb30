@@ -28,7 +28,7 @@ import { Btn, Modal } from './ui';
 
 const signed = (n: number) => `${n >= 0 ? '+' : ''}${formatMoney(n)}`;
 
-/** Dòng phụ trên thẻ người chơi: số dự án mỗi ngành, Đổi Mới, dự báo kỳ quyết toán tới */
+/** Dòng phụ trên thẻ người chơi: số dự án mỗi ngành, Tự Chủ Tài Chính, dự báo kỳ quyết toán tới */
 export function XhcnPlayerLine({ game, p }: { game: GameState; p: PlayerState }) {
   if (p.bankrupt) return null;
   const c = sectorCounts(game, p.id);
@@ -51,7 +51,7 @@ export function XhcnPlayerLine({ game, p }: { game: GameState; p: PlayerState })
           ✓×1,5
         </span>
       )}
-      {p.reformed && <span title="Đã Đổi Mới">🚀</span>}
+      {p.reformed && <span title="Đã Tự Chủ Tài Chính">🚀</span>}
       <span
         className={cx('font-semibold', next.net >= 0 ? 'text-ngoc-700' : 'text-son')}
         title={`Dự báo kỳ quyết toán ${next.k}`}
@@ -62,7 +62,7 @@ export function XhcnPlayerLine({ game, p }: { game: GameState; p: PlayerState })
   );
 }
 
-/** Nút Đổi Mới (trước khi tung): mở hộp so sánh kỳ quyết toán tới */
+/** Nút Tự Chủ Tài Chính (trước khi tung): mở hộp so sánh kỳ quyết toán tới */
 export function ReformButton({ className }: { className?: string }) {
   const { game, me } = useGame();
   const act = useStore((s) => s.act);
@@ -74,13 +74,13 @@ export function ReformButton({ className }: { className?: string }) {
   return (
     <>
       <Btn variant="gold" className={className} onClick={() => setOpen(true)}>
-        🚀 Đổi Mới ({formatMoney(XHCN.reformCost)})
+        🚀 Tự Chủ Tài Chính ({formatMoney(XHCN.reformCost)})
       </Btn>
       <Modal open={open} onClose={() => setOpen(false)}>
-        <div className="text-center text-lg font-bold">🚀 Đổi Mới?</div>
+        <div className="text-center text-lg font-bold">🚀 Tự Chủ Tài Chính?</div>
         <p className="mt-2 text-sm">
-          Chuyển tỉnh sang <b>kinh tế thị trường</b>. Làm một lần, không quay lại được, tốn{' '}
-          <b>{formatMoney(XHCN.reformCost)}</b>.
+          Tỉnh <b>tự chủ tài chính</b>: tự cân đối ngân sách, không nhận trợ cấp nữa. Làm một lần,
+          không quay lại được, tốn <b>{formatMoney(XHCN.reformCost)}</b>.
         </p>
         <ul className="mt-1 list-disc pl-5 text-sm">
           <li>
@@ -101,7 +101,7 @@ export function ReformButton({ className }: { className?: string }) {
               </td>
             </tr>
             <tr>
-              <td className="py-1">Kỳ {after.k} nếu Đổi Mới</td>
+              <td className="py-1">Kỳ {after.k} nếu Tự Chủ Tài Chính</td>
               <td
                 className={cx(
                   'text-right font-bold',
@@ -114,7 +114,7 @@ export function ReformButton({ className }: { className?: string }) {
           </tbody>
         </table>
         <p className="mt-2 text-xs text-gray-500">
-          Mẹo: có nhiều dự án rồi hãy Đổi Mới thì mới lời.
+          Mẹo: có nhiều dự án rồi hãy Tự Chủ Tài Chính thì mới lời.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Btn
@@ -125,7 +125,7 @@ export function ReformButton({ className }: { className?: string }) {
               setOpen(false);
             }}
           >
-            Đổi Mới
+            Tự Chủ Tài Chính
           </Btn>
           <Btn variant="ghost" onClick={() => setOpen(false)}>
             Để sau
@@ -303,7 +303,7 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         <ul className="mt-1 list-disc space-y-0.5 pl-5">
           <li>+ Thu nhập các dự án (bấm vào ô để xem bảng theo cấp).</li>
           <li>+ Thu nhập hạ tầng.</li>
-          <li>+ Trợ cấp Trung ương {formatMoney(XHCN.subsidy)} (nếu chưa Đổi Mới).</li>
+          <li>+ Trợ cấp Trung ương {formatMoney(XHCN.subsidy)} (nếu chưa Tự Chủ Tài Chính).</li>
           <li>
             − Chi an sinh = {XHCN.welfare} × số kỳ: kỳ 1 trả {formatMoney(XHCN.welfare)}, kỳ 2 trả{' '}
             {formatMoney(XHCN.welfare * 2)}… Càng về sau càng nặng, nên phải đầu tư sớm.
@@ -320,10 +320,11 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         </p>
       </div>
       <div className={box}>
-        <b>4. Đổi Mới</b>
+        <b>4. Tự Chủ Tài Chính</b>
         <p className="mt-1">
-          Trong lượt của mình, trước khi tung, bấm <b>Đổi Mới</b> ({formatMoney(XHCN.reformCost)},
-          chỉ 1 lần): thu nhập dự án ×1,6 nhưng mất trợ cấp Trung ương.
+          Trong lượt của mình, trước khi tung, bấm <b>Tự Chủ Tài Chính</b> (
+          {formatMoney(XHCN.reformCost)}, chỉ 1 lần): thu nhập dự án ×1,6 nhưng mất trợ cấp Trung
+          ương.
         </p>
       </div>
       <div className={box}>

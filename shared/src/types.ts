@@ -131,7 +131,7 @@ export interface PlayerState {
   stats: PlayerStats;
   /** Cờ XHCN: số kỳ quyết toán đã qua (Kho Bạc) */
   settlements?: number;
-  /** Cờ XHCN: đã Đổi Mới (một chiều) */
+  /** Cờ XHCN: đã Tự Chủ Tài Chính (một chiều) */
   reformed?: boolean;
 }
 

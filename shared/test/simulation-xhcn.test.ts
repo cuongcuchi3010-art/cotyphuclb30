@@ -14,14 +14,14 @@ describe('Cờ XHCN: mô phỏng', () => {
     }, 180_000);
   }
 
-  it('bot của game: độ dài ván và Đổi Mới công bằng', () => {
+  it('bot của game: độ dài ván và Tự Chủ Tài Chính công bằng', () => {
     const games = Math.max(40, Math.round(TOTAL / 2));
     const four = runXhcnBotGames(4, games, 1);
     const two = runXhcnBotGames(2, Math.round(games / 2), 2);
     const six = runXhcnBotGames(6, Math.round(games / 2), 3);
     const m4 = median(four.rounds);
     console.log(
-      `XHCN bot: 4 tỉnh ${m4} vòng (tỉnh đầu sụp ở vòng ${median(four.firstOut)}), 2 tỉnh ${median(two.rounds)}, 6 tỉnh ${median(six.rounds)}; tỉnh Đổi Mới thắng ${four.reformWins}/${four.wins}`,
+      `XHCN bot: 4 tỉnh ${m4} vòng (tỉnh đầu sụp ở vòng ${median(four.firstOut)}), 2 tỉnh ${median(two.rounds)}, 6 tỉnh ${median(six.rounds)}; tỉnh Tự Chủ Tài Chính thắng ${four.reformWins}/${four.wins}`,
     );
     expect(four.wins).toBe(games);
     expect(m4).toBeGreaterThan(25);

@@ -81,7 +81,7 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
     case 'awaitRoll':
       if (me.inJail && me.jailCards.length > 0)
         return { by: botId, action: { type: 'useJailCard' } };
-      // Cờ XHCN: Đổi Mới ở một kỳ cố định (3–6) nếu còn đủ tiền
+      // Cờ XHCN: Tự Chủ Tài Chính ở một kỳ cố định (3–6) nếu còn đủ tiền
       if (
         xhcn &&
         !me.reformed &&

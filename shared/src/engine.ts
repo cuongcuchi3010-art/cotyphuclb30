@@ -671,12 +671,12 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       nextTurn(c);
       return;
     case 'reform':
-      // Cờ XHCN: Đổi Mới trong lượt mình, trước khi tung. Một chiều.
+      // Cờ XHCN: Tự Chủ Tài Chính trong lượt mình, trước khi tung. Một chiều.
       if (!isXhcn(s)) fail('Chỉ có trong chế độ Cờ XHCN');
       requireCurrent(c, p);
       requirePhase(c, 'awaitRoll');
-      if (p.reformed) fail('Tỉnh đã Đổi Mới rồi');
-      if (p.cash < XHCN.reformCost) fail('Không đủ tiền Đổi Mới');
+      if (p.reformed) fail('Tỉnh đã Tự Chủ Tài Chính rồi');
+      if (p.cash < XHCN.reformCost) fail('Không đủ tiền để Tự Chủ Tài Chính');
       p.cash -= XHCN.reformCost;
       p.reformed = true;
       c.ev.push({ t: 'reform', playerId: p.id, cost: XHCN.reformCost });

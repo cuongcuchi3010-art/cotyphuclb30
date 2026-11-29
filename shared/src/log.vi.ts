@@ -109,7 +109,7 @@ function describeEventRaw(
     case 'settlement':
       return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}`;
     case 'reform':
-      return `🚀 ${name(ev.playerId)} Đổi Mới (${formatMoney(ev.cost)}): thu nhập dự án ×1,6, không còn trợ cấp`;
+      return `🚀 ${name(ev.playerId)} chuyển sang Tự Chủ Tài Chính (${formatMoney(ev.cost)}): thu nhập dự án ×1,6, không còn trợ cấp`;
     case 'card':
       return `${name(ev.playerId)} rút thẻ ${(xhcn ? XHCN_DECK_NAMES : DECK_NAMES)[ev.deck]}: “${cardById(ev.cardId).text}”`;
     case 'getJailCard':

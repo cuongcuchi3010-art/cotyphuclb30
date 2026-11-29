@@ -71,7 +71,7 @@ export type PlayerAction =
   | { type: 'mercyRequest' }
   /** Chủ ô: free = giảm 100%, half = giảm 50%, full = từ chối */
   | { type: 'mercyChoice'; choice: MercyChoice }
-  /** Cờ XHCN: Đổi Mới (trước khi tung, một chiều) */
+  /** Cờ XHCN: Tự Chủ Tài Chính (trước khi tung, một chiều) */
   | { type: 'reform' };
 
 export type SystemAction =
@@ -151,7 +151,7 @@ export type GameEvent =
       reformed: boolean;
       net: number;
     }
-  /** Cờ XHCN: Đổi Mới */
+  /** Cờ XHCN: Tự Chủ Tài Chính */
   | { t: 'reform'; playerId: PlayerId; cost: number }
   | { t: 'card'; playerId: PlayerId; deck: DeckId; cardId: string }
   | { t: 'getJailCard'; playerId: PlayerId; deck: DeckId }

@@ -180,7 +180,7 @@ describe('Phòng chơi', () => {
     expect(b.room.game!.bank).toEqual({ houses: 48, hotels: 16 });
   });
 
-  it('Cờ XHCN: tạo phòng, Đổi Mới, chơi qua Kho Bạc bằng hết giờ lượt', () => {
+  it('Cờ XHCN: tạo phòng, Tự Chủ Tài Chính, chơi qua Kho Bạc bằng hết giờ lượt', () => {
     const { env, a, b, c } = setup3();
     a.msg({
       type: 'setRules',
@@ -215,7 +215,7 @@ describe('Phòng chơi', () => {
     const g0 = a.room.game!;
     expect(g0.rules.mode).toBe('xhcn');
     expect(g0.players.every((p) => p.settlements === 0 && p.reformed === false)).toBe(true);
-    // Người đi đầu Đổi Mới trước khi tung
+    // Người đi đầu Tự Chủ Tài Chính trước khi tung
     const first = [a, b, c].find((x) => x.playerId === g0.players[g0.current]!.id)!;
     first.msg({ type: 'action', action: { type: 'reform' } });
     expect(first.lastError).toBeUndefined();
