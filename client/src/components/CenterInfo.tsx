@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
-import { formatMoney, frozenLeft, jackpotOn, square } from '@cotyphu/shared';
+import { XHCN, formatMoney, frozenLeft, jackpotOn, square } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
 import { cx, fmtClock, nameOf, playerColor, useGame, useNow, photoOf } from '../lib';
@@ -100,7 +100,9 @@ export function CenterInfo() {
         className="flex flex-wrap justify-center gap-x-3 text-gray-600 dark:text-gray-300"
         style={{ fontSize: '1.25cqw' }}
       >
-        {game.rules.mode === 'freestyle' ? (
+        {game.rules.mode === 'xhcn' ? (
+          <span>⭐ Cờ XHCN · chi an sinh {XHCN.welfare} tỷ × số kỳ</span>
+        ) : game.rules.mode === 'freestyle' ? (
           <span>🎰 Freestyle · 🏠 không giới hạn</span>
         ) : (
           <span>

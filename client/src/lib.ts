@@ -1,12 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   CASINO_NAMES,
+  INFRA_COLOR,
+  SECTOR_INFO,
+  XHCN_INFRA,
   casinoKindAt,
   square,
+  xhcnSquare,
   type Card,
   type GameState,
   type RoomView,
 } from '@cotyphu/shared';
+
+/** Ván đang chơi chế độ Cờ XHCN */
+export function isXhcnGame(game: GameState | null | undefined): boolean {
+  return game?.rules.mode === 'xhcn';
+}
+
+/** Cờ XHCN: màu dải ô theo ngành (hạ tầng xám), null nếu không phải ô mua được */
+export function xhcnBandColor(pos: number): string | null {
+  const x = xhcnSquare(pos);
+  if (x.sector) return SECTOR_INFO[x.sector].color;
+  return XHCN_INFRA.includes(pos) ? INFRA_COLOR : null;
+}
 import { PLAYER_COLORS } from './strings.vi';
 import { serverNow, useStore } from './store';
 
@@ -198,6 +214,10 @@ export function useMeasuredHeight<T extends HTMLElement>(): [React.RefObject<T>,
 
 /** Tên ô theo ván (Freestyle: ô 12 Sòng Bạc Tiền, ô 28 Đấu Trí) */
 export function squareName(game: GameState | null | undefined, pos: number, short = false): string {
+  if (isXhcnGame(game)) {
+    const x = xhcnSquare(pos);
+    return short ? (x.short ?? x.name) : x.name;
+  }
   const ck = game ? casinoKindAt(game, pos) : null;
   if (ck) return CASINO_NAMES[ck];
   if (game?.rules.mode === 'freestyle' && pos === 20) return 'Lễ Hội';
@@ -210,6 +230,8 @@ export function squareName(game: GameState | null | undefined, pos: number, shor
  * Ô công ty (METUB, EVN…) giữ logo thật nên trả null.
  */
 export function tileIconUrl(game: GameState | null | undefined, pos: number): string | null {
+  // Cờ XHCN: dùng biểu tượng emoji của từng ô (xhcnSquare(pos).icon)
+  if (isXhcnGame(game)) return null;
   const ck = game ? casinoKindAt(game, pos) : null;
   if (ck) return `/tiles/casino-${ck}.svg`;
   if (pos === 20 && (game?.rules.mode === 'freestyle' || !!game?.rules.festivalSquare))

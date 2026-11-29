@@ -12,6 +12,7 @@ import { PlayerList } from './PlayerList';
 import { PropertyCardModal } from './PropertyCard';
 import { Prompts } from './Prompts';
 import { PayNotices } from './PayNotices';
+import { SettlementNotices } from './Xhcn';
 import { TabBar, TabContent } from './Tabs';
 import { RulesButton } from './RulesGuide';
 import { Btn } from './ui';
@@ -62,6 +63,7 @@ export function GameScreen() {
       </ErrorBoundary>
       <ErrorBoundary quiet name="notices">
         <PayNotices />
+        <SettlementNotices />
       </ErrorBoundary>
       <PropertyCardModal />
       {game.phase.kind === 'gameOver' && <GameOver />}

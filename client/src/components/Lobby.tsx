@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TOKENS, formatMoney, type BuildRule, type Rules } from '@cotyphu/shared';
+import { TOKENS, XHCN, formatMoney, formatTy, type BuildRule, type Rules } from '@cotyphu/shared';
 import { PLAYER_COLORS, S, TOKEN_NAMES } from '../strings.vi';
 import { useStore } from '../store';
 import { cx, useGame } from '../lib';
@@ -21,6 +21,8 @@ export function Lobby() {
   const rules = room.rules;
   const mode = rules.mode ?? 'classic';
   const free = mode === 'freestyle';
+  // Cờ XHCN: ẩn các tuỳ chọn không áp dụng (lương Khởi Hành, kho nhà, lễ hội, hũ tiền, cách xây…)
+  const xh = mode === 'xhcn';
   const setRules = (patch: Partial<Rules>) =>
     send({ type: 'setRules', rules: { ...rules, ...patch } });
 
@@ -106,7 +108,7 @@ export function Lobby() {
           <div>
             <div className="mb-1 font-semibold">{S.lobby.mode}</div>
             <div className="flex rounded-xl bg-black/5 p-0.5 dark:bg-white/10" role="group">
-              {(['classic', 'freestyle'] as const).map((m) => (
+              {(['classic', 'freestyle', 'xhcn'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -118,7 +120,7 @@ export function Lobby() {
                       : 'text-gray-500',
                   )}
                 >
-                  {m === 'freestyle' ? '🎰 ' : '🎲 '}
+                  {m === 'freestyle' ? '🎰 ' : m === 'xhcn' ? '⭐ ' : '🎲 '}
                   {S.lobby.modes[m]}
                 </button>
               ))}
@@ -130,21 +132,31 @@ export function Lobby() {
           <Sel
             label={S.lobby.startingCash}
             value={rules.startingCash}
-            options={[1000, 1500, 2000, 2500, 3000, 5000, 10000]}
+            options={
+              xh ? [1000, 1500, 2000, 2500, 3000] : [1000, 1500, 2000, 2500, 3000, 5000, 10000]
+            }
             format={(v) =>
-              formatMoney(v) + (v === (free ? 3000 : 1500) ? ` (${S.lobby.standard})` : '')
+              (xh ? formatTy(v) : formatMoney(v)) +
+              (v === (free ? 3000 : 1500) ? ` (${S.lobby.standard})` : '')
             }
             onChange={(v) => setRules({ startingCash: v })}
           />
-          <Sel
-            label={S.lobby.goSalary}
-            value={rules.goSalary ?? 200}
-            options={free ? [100, 200, 300, 500, 700, 1000] : [100, 200, 300, 500, 1000]}
-            format={(v) =>
-              formatMoney(v) + (v === (free ? 500 : 200) ? ` (${S.lobby.standard})` : '')
-            }
-            onChange={(v) => setRules({ goSalary: v })}
-          />
+          {xh && (
+            <div className="rounded-lg bg-nghe-50 px-2 py-1.5 text-xs text-gray-700 dark:bg-white/10 dark:text-gray-200">
+              ⭐ {S.lobby.xhcnInfo}
+            </div>
+          )}
+          {!xh && (
+            <Sel
+              label={S.lobby.goSalary}
+              value={rules.goSalary ?? 200}
+              options={free ? [100, 200, 300, 500, 700, 1000] : [100, 200, 300, 500, 1000]}
+              format={(v) =>
+                formatMoney(v) + (v === (free ? 500 : 200) ? ` (${S.lobby.standard})` : '')
+              }
+              onChange={(v) => setRules({ goSalary: v })}
+            />
+          )}
           {free && (
             <>
               <Sel
@@ -175,7 +187,7 @@ export function Lobby() {
               />
             </>
           )}
-          {!free && (
+          {!free && !xh && (
             <Toggle
               checked={!!rules.festivalSquare}
               onChange={(v) =>
@@ -184,42 +196,48 @@ export function Lobby() {
               label={S.lobby.festivalSquare}
             />
           )}
-          {!free && !rules.festivalSquare && (
+          {!free && !xh && !rules.festivalSquare && (
             <Toggle
               checked={rules.jackpot}
               onChange={(v) => setRules({ jackpot: v })}
               label={S.lobby.jackpot}
             />
           )}
-          <Toggle
-            checked={rules.doubleGo}
-            onChange={(v) => setRules({ doubleGo: v })}
-            label={S.lobby.doubleGo(formatMoney((rules.goSalary ?? 200) * 2))}
-          />
+          {!xh && (
+            <Toggle
+              checked={rules.doubleGo}
+              onChange={(v) => setRules({ doubleGo: v })}
+              label={S.lobby.doubleGo(formatMoney((rules.goSalary ?? 200) * 2))}
+            />
+          )}
           <Toggle
             checked={!rules.auctions}
             onChange={(v) => setRules({ auctions: !v })}
             label={S.lobby.noAuction}
           />
-          <label className="flex items-center justify-between gap-2">
-            {S.lobby.bankruptcy}
-            <select
-              value={rules.bankruptcyMode ?? 'creditor'}
-              onChange={(e) =>
-                setRules({ bankruptcyMode: e.target.value as 'creditor' | 'bankBuyout' })
-              }
-              className="max-w-[60%] rounded-lg border border-black/10 bg-white px-2 py-1 dark:border-white/20 dark:bg-black/30"
-            >
-              {(['creditor', 'bankBuyout'] as const).map((v) => (
-                <option key={v} value={v}>
-                  {S.lobby.bankruptcyModes[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="text-xs text-gray-600 dark:text-gray-300">
-            {S.lobby.bankruptcyInfo[rules.bankruptcyMode ?? 'creditor']}
-          </div>
+          {!xh && (
+            <>
+              <label className="flex items-center justify-between gap-2">
+                {S.lobby.bankruptcy}
+                <select
+                  value={rules.bankruptcyMode ?? 'creditor'}
+                  onChange={(e) =>
+                    setRules({ bankruptcyMode: e.target.value as 'creditor' | 'bankBuyout' })
+                  }
+                  className="max-w-[60%] rounded-lg border border-black/10 bg-white px-2 py-1 dark:border-white/20 dark:bg-black/30"
+                >
+                  {(['creditor', 'bankBuyout'] as const).map((v) => (
+                    <option key={v} value={v}>
+                      {S.lobby.bankruptcyModes[v]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="text-xs text-gray-600 dark:text-gray-300">
+                {S.lobby.bankruptcyInfo[rules.bankruptcyMode ?? 'creditor']}
+              </div>
+            </>
+          )}
           <Toggle
             checked={rules.mercy !== false}
             onChange={(v) => setRules({ mercy: v })}
@@ -246,7 +264,7 @@ export function Lobby() {
               ))}
             </select>
           </label>
-          {!free && (
+          {!free && !xh && (
             <>
               <label className="flex items-center justify-between gap-2">
                 {S.lobby.houseStock}
@@ -278,21 +296,23 @@ export function Lobby() {
               </label>
             </>
           )}
-          <label className="flex items-center justify-between gap-2">
-            {S.lobby.maxFestivals}
-            <select
-              value={rules.maxFestivals ?? 3}
-              onChange={(e) => setRules({ maxFestivals: Number(e.target.value) })}
-              className="rounded-lg border border-black/10 bg-white px-2 py-1 dark:border-white/20 dark:bg-black/30"
-            >
-              {[1, 2, 3, 4, 5].map((v) => (
-                <option key={v} value={v}>
-                  {v} ô{v === 3 ? ` (${S.lobby.standard})` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!free && (
+          {!xh && (
+            <label className="flex items-center justify-between gap-2">
+              {S.lobby.maxFestivals}
+              <select
+                value={rules.maxFestivals ?? 3}
+                onChange={(e) => setRules({ maxFestivals: Number(e.target.value) })}
+                className="rounded-lg border border-black/10 bg-white px-2 py-1 dark:border-white/20 dark:bg-black/30"
+              >
+                {[1, 2, 3, 4, 5].map((v) => (
+                  <option key={v} value={v}>
+                    {v} ô{v === 3 ? ` (${S.lobby.standard})` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!free && !xh && (
             <>
               <label className="flex items-center justify-between gap-2">
                 {S.lobby.buildRule}
@@ -440,8 +460,19 @@ export function TokenPicker({
 }
 
 /** Mức mặc định khi đổi chế độ chơi */
-const MODE_PRESETS: Record<'classic' | 'freestyle', Partial<Rules>> = {
+const MODE_PRESETS: Record<'classic' | 'freestyle' | 'xhcn', Partial<Rules>> = {
   classic: { mode: 'classic', startingCash: 1500, goSalary: 200 },
+  xhcn: {
+    mode: 'xhcn',
+    startingCash: XHCN.startingCash,
+    auctions: false,
+    bankruptcyMode: 'bankBuyout',
+    timeLimitMinutes: XHCN.timeLimitMinutes,
+    festivalSquare: false,
+    jackpot: false,
+    doubleGo: false,
+    devilCards: false,
+  },
   freestyle: {
     mode: 'freestyle',
     startingCash: 3000,

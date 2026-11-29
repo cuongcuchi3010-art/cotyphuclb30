@@ -3,6 +3,7 @@ import { S } from '../strings.vi';
 import { useStore } from '../store';
 import { cx, playerColor, useGame, photoOf } from '../lib';
 import { Avatar } from './Avatar';
+import { XhcnPlayerLine } from './Xhcn';
 
 /** Danh sách người chơi; bấm vào người khác để mở giao dịch với họ */
 export function PlayerList({ compact, cols }: { compact?: boolean; cols?: 1 | 2 | 3 }) {
@@ -95,7 +96,9 @@ export function PlayerList({ compact, cols }: { compact?: boolean; cols?: 1 | 2 
                   </span>
                 )}
                 {!compact && <span>🏘 {props}</span>}
-                {p.inJail && <span>🚓 {S.game.jailed}</span>}
+                {p.inJail && (
+                  <span>🚓 {game.rules.mode === 'xhcn' ? 'Thanh Tra' : S.game.jailed}</span>
+                )}
                 {p.jailCards.length > 0 && <span>🎫 {p.jailCards.length}</span>}
                 {seat?.isBot && <span>🤖 {S.game.bot}</span>}
                 {!seat?.online && !seat?.isBot && !p.bankrupt && (
@@ -103,6 +106,7 @@ export function PlayerList({ compact, cols }: { compact?: boolean; cols?: 1 | 2 
                 )}
                 {p.bankrupt && <span>{S.game.bankrupt}</span>}
               </div>
+              {game.rules.mode === 'xhcn' && <XhcnPlayerLine game={game} p={p} />}
             </div>
           </button>
         );

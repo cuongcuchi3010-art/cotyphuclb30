@@ -10,6 +10,7 @@ import {
 import { S } from '../strings.vi';
 import { PowerRollButton } from './PowerRoll';
 import { BuildPicker } from './BuildPicker';
+import { ReformButton, UpgradeHereButton } from './Xhcn';
 import { Avatar } from './Avatar';
 import { useStore } from '../store';
 import { cx, nameOf, photoOf, playerColor, useGame } from '../lib';
@@ -92,9 +93,14 @@ export function ActionBar() {
   }
 
   const pass = game.buildPass ?? null;
+  const xh = game.rules.mode === 'xhcn';
   const buildBtn =
     pass !== null && canBuild(game, meP, pass) === null ? (
-      <BuildHereButton pos={pass} className={`${B} mb-1.5 w-full`} />
+      xh ? (
+        <UpgradeHereButton pos={pass} className={`${B} mb-1.5 w-full`} />
+      ) : (
+        <BuildHereButton pos={pass} className={`${B} mb-1.5 w-full`} />
+      )
     ) : null;
   if (ph.kind === 'awaitRoll' && meP.inJail) {
     return (
@@ -133,6 +139,7 @@ export function ActionBar() {
     return (
       <div className="w-full">
         {buildBtn}
+        {xh && !meP.reformed && <ReformButton className={`${B} mb-1.5 w-full`} />}
         <PowerRollButton
           className={`${B} w-full animate-glow !text-[max(13px,2.1cqw)]`}
           onRoll={(power) => act({ type: 'roll', power })}

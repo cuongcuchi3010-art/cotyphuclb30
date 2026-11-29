@@ -7,7 +7,7 @@ import type {
   RoomView,
   ServerMessage,
 } from '@cotyphu/shared';
-import { PROTOCOL_VERSION } from '@cotyphu/shared';
+import { PROTOCOL_VERSION, setMoneyUnit } from '@cotyphu/shared';
 import { playForEvents } from './sound';
 
 type ConnState = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';
@@ -346,6 +346,8 @@ function handle(code: string, m: ServerMessage) {
       return;
     case 'room': {
       checkVersion(m.room.v ?? 1);
+      // Cờ XHCN hiển thị tiền theo tỷ ("1.500 tỷ"), chế độ khác theo triệu
+      setMoneyUnit((m.room.game?.rules ?? m.room.rules).mode === 'xhcn' ? 'ty' : 'trieu');
       const events = m.events ?? [];
       useStore.setState({
         room: m.room,

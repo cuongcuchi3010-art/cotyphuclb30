@@ -4,6 +4,7 @@ import { S } from '../strings.vi';
 import { cx, useGame } from '../lib';
 import { Btn, Modal } from './ui';
 import { LegalNotice } from './LegalNotice';
+import { XhcnRules } from './Xhcn';
 
 /** Nút "Luật chơi": mở bảng luật ngay trong phòng (sảnh chờ và trong ván) */
 export function RulesButton({ className, label }: { className?: string; label?: boolean }) {
@@ -29,6 +30,19 @@ export function RulesModal({ open, onClose }: { open: boolean; onClose: () => vo
   const rules: Rules | undefined = game?.rules ?? room?.rules;
   const free = rules?.mode === 'freestyle';
   const go = rules?.goSalary ?? 200;
+  if (rules?.mode === 'xhcn')
+    return (
+      <Modal open={open} onClose={onClose} className="sm:max-w-2xl">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="text-xl font-extrabold text-son dark:text-nghe">⭐ Luật Cờ XHCN</div>
+          <Btn variant="ghost" onClick={onClose} aria-label={S.guide.close}>
+            ✕
+          </Btn>
+        </div>
+        <LegalNotice className="mb-3" />
+        <XhcnRules rules={rules} />
+      </Modal>
+    );
   return (
     <Modal open={open} onClose={onClose} className="sm:max-w-2xl">
       <div className="mb-3 flex items-center justify-between gap-2">

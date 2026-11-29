@@ -11,6 +11,7 @@ import { S } from '../strings.vi';
 import { useStore } from '../store';
 import { nameOf, playerColor, useGame } from '../lib';
 import { BrandLogo } from './BrandLogo';
+import { XhcnPropertyCard } from './Xhcn';
 import { Btn, Modal } from './ui';
 
 export function PropertyCardModal() {
@@ -30,6 +31,7 @@ export function PropertyCard({ pos, onClose }: { pos: number; onClose: () => voi
   const st = game?.properties[pos];
   const mine = !!me && st?.owner === me;
   const head = sq.kind === 'street' ? GROUPS[sq.group].color : sq.brandColor;
+  if (game?.rules.mode === 'xhcn') return <XhcnPropertyCard pos={pos} onClose={onClose} />;
 
   return (
     <div>

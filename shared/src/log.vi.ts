@@ -26,7 +26,26 @@ export const CASINO_NAMES = {
 } as const;
 
 /** Câu nhật ký tiếng Việt cho một sự kiện. null = không cần ghi. */
+/** Cờ XHCN: đổi tên gọi của Cờ Tỷ Phú sang tên gọi của chế độ (Tạm Giữ → Thanh Tra…) */
+const XHCN_WORDS: [RegExp, string][] = [
+  [/Phòng Tạm Giữ/g, 'Thanh Tra'],
+  [/tạm giữ/g, 'Thanh Tra'],
+  [/Thẻ Bảo Lãnh/g, 'thẻ Miễn kiểm điểm'],
+  [/\(tiền thuê\)/g, '(phí ghé thăm)'],
+];
+
 export function describeEvent(
+  ev: GameEvent,
+  s: Pick<GameState, 'players'> & {
+    rules?: Pick<GameState['rules'], 'mode'>;
+  },
+): string | null {
+  const text = describeEventRaw(ev, s);
+  if (text === null || s.rules?.mode !== 'xhcn') return text;
+  return XHCN_WORDS.reduce((t, [re, to]) => t.replace(re, to), text);
+}
+
+function describeEventRaw(
   ev: GameEvent,
   s: Pick<GameState, 'players'> & {
     rules?: Pick<GameState['rules'], 'mode'>;

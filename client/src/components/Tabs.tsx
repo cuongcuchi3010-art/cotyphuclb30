@@ -17,6 +17,7 @@ import {
   unmortgageCost,
   validateLoanOffer,
   validateTrade,
+  xhcnSquare,
   type GameState,
   type PlayerState,
   DISCORD_GUILD_ID,
@@ -24,7 +25,7 @@ import {
 } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore, type TradeDraft } from '../store';
-import { cx, nameOf, playerColor, useGame, photoOf } from '../lib';
+import { cx, nameOf, playerColor, useGame, photoOf, xhcnBandColor } from '../lib';
 import { Avatar } from './Avatar';
 import { LoanActions, SideView, TradeActions } from './Prompts';
 import { Btn } from './ui';
@@ -78,7 +79,21 @@ export function TabContent() {
   return <ChatTab />;
 }
 
+/** Ván đang xem là Cờ XHCN (tên ô, màu ô theo ngành) */
+const xhcnNow = () => useStore.getState().room?.game?.rules.mode === 'xhcn';
+
+/** Biểu tượng + tên ô trong danh sách tài sản / giao dịch */
+function assetName(i: number): string {
+  if (xhcnNow()) {
+    const x = xhcnSquare(i);
+    return `${x.icon ?? ''} ${x.name}`;
+  }
+  const sq = ownable(i);
+  return `${sq.kind === 'street' ? `${sq.icon ?? ''} ` : ''}${sq.name}`;
+}
+
 function colorOf(i: number): string {
+  if (xhcnNow()) return xhcnBandColor(i) ?? '#888';
   const sq = ownable(i);
   return sq.kind === 'street' ? GROUPS[sq.group].color : sq.brandColor;
 }
@@ -157,16 +172,17 @@ function AssetsTab() {
             >
               <span className="h-8 w-2 shrink-0 rounded" style={{ background: colorOf(i) }} />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">
-                  {sq.kind === 'street' ? `${sq.icon ?? ''} ` : ''}
-                  {sq.name}
-                </span>
+                <span className="block truncate text-sm font-semibold">{assetName(i)}</span>
                 <span className="block text-xs text-gray-500">
                   {st.mortgaged
                     ? `🔒 ${S.assets.mortgaged}`
-                    : sq.kind === 'street'
-                      ? S.card.level(st.houses)
-                      : formatMoney(sq.price)}
+                    : xhcnNow()
+                      ? st.houses === 0
+                        ? 'Mới đầu tư'
+                        : `${'⭐'.repeat(st.houses)} cấp ${st.houses}`
+                      : sq.kind === 'street'
+                        ? S.card.level(st.houses)
+                        : formatMoney(sq.price)}
                 </span>
               </span>
             </button>
@@ -311,10 +327,7 @@ function AssetPicker({
           >
             <span className="text-base">{on ? '☑️' : '⬜'}</span>
             <span className="h-6 w-1.5 shrink-0 rounded" style={{ background: colorOf(i) }} />
-            <span className="min-w-0 flex-1 truncate font-semibold">
-              {sq.kind === 'street' ? `${sq.icon ?? ''} ` : ''}
-              {sq.name}
-            </span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{assetName(i)}</span>
             <span className="shrink-0 text-xs text-gray-500">
               {st.mortgaged
                 ? '🔒 TC'

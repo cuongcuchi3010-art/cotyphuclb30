@@ -15,6 +15,9 @@ import {
   CASINO_NAMES,
   rentFor,
   standings,
+  XHCN,
+  XHCN_DECK_NAMES,
+  xhcnSquare,
   type GameEvent,
   type GameState,
   type Square as Sq,
@@ -31,6 +34,8 @@ import {
   useGame,
   photoOf,
   tileIconUrl,
+  isXhcnGame,
+  xhcnBandColor,
 } from '../lib';
 import { BrandLogo } from './BrandLogo';
 import { Avatar } from './Avatar';
@@ -284,11 +289,20 @@ const CORNER_STYLE: Record<number, { bg: string; fg: string; sub?: string }> = {
 
 const FESTIVAL_CORNER = { bg: 'linear-gradient(135deg,#FFE3F1,#FFC4E1)', fg: '#B0186B', sub: 'x' };
 
+/** Cờ XHCN: dòng phụ ở ô góc */
+const XHCN_CORNER_SUB: Record<number, string> = {
+  0: 'Quyết toán',
+  10: 'Chỉ ghé thăm',
+  20: 'Đủ 3 ngành +150',
+  30: 'Vào Thanh Tra',
+};
+
 /** Tiền thuê hiện tại hiển thị trên ô đã có chủ */
 function rentLabel(game: GameState, pos: number): string {
   const sq = BOARD[pos]!;
   const st = game.properties[pos]!;
   if (st.mortgaged) return 'Thế chấp';
+  if (isXhcnGame(game)) return formatMoney(rentFor(game, pos, { diceTotal: 7 }));
   if (sq.kind === 'utility') {
     const n = UTILITY_INDICES.filter((i) => game.properties[i]!.owner === st.owner).length;
     return `×${n === 2 ? 10 : 4} xúc xắc`;
@@ -337,15 +351,19 @@ function SquareCell({ sq }: { sq: Sq }) {
   const st = game?.properties[sq.index];
   const ownerColor = st?.owner ? playerColor(room, st.owner) : null;
   const price = 'price' in sq ? sq.price : null;
-  const isBrand = sq.kind === 'transport' || sq.kind === 'utility';
-  const band = bandColor(sq);
+  const xh = isXhcnGame(game);
+  const x = xh ? xhcnSquare(sq.index) : null;
+  const isBrand = !xh && (sq.kind === 'transport' || sq.kind === 'utility');
+  const band = xh ? xhcnBandColor(sq.index) : bandColor(sq);
   const vertical = side === 'left' || side === 'right';
+  const label = x ? (x.short ?? x.name) : (sq.short ?? sq.name);
 
   // ---- Ô góc
   if (side === 'corner') {
     const fest =
-      sq.index === 20 && (!!game?.rules.festivalSquare || game?.rules.mode === 'freestyle');
-    const c = fest ? FESTIVAL_CORNER : CORNER_STYLE[sq.index]!;
+      !xh && sq.index === 20 && (!!game?.rules.festivalSquare || game?.rules.mode === 'freestyle');
+    const c0 = fest ? FESTIVAL_CORNER : CORNER_STYLE[sq.index]!;
+    const c = x ? { ...c0, sub: XHCN_CORNER_SUB[sq.index] } : c0;
     return (
       <div
         className="relative flex flex-col items-center justify-center gap-[4%] overflow-hidden rounded-[6px] text-center shadow-sm"
@@ -354,16 +372,20 @@ function SquareCell({ sq }: { sq: Sq }) {
           gridColumn: col,
           background: c.bg,
         }}
-        title={sq.name}
+        title={x ? x.name : sq.name}
       >
         <span className="upright leading-none drop-shadow-sm" style={{ fontSize: '5.4cqw' }}>
-          <TileIcon pos={sq.index} size="6.2cqw" fallback={fest ? '🎉' : SPECIAL_ICON[sq.kind]} />
+          <TileIcon
+            pos={sq.index}
+            size="6.2cqw"
+            fallback={x ? x.icon : fest ? '🎉' : SPECIAL_ICON[sq.kind]}
+          />
         </span>
         <span
           className="upright font-extrabold uppercase leading-tight"
           style={{ color: c.fg, fontSize: '1.55cqw' }}
         >
-          {fest ? S.festivalSquare.name : (sq.short ?? sq.name)}
+          {fest ? S.festivalSquare.name : label}
         </span>
         {c.sub && (
           <span
@@ -374,7 +396,7 @@ function SquareCell({ sq }: { sq: Sq }) {
               ? game?.rules.mode === 'freestyle'
                 ? 'Thuê ×2–×5'
                 : S.festivalSquare.sub
-              : sq.index === 20 && game && jackpotOn(game)
+              : !xh && sq.index === 20 && game && jackpotOn(game)
                 ? `Hũ: ${formatMoney(game.jackpot)}`
                 : c.sub}
           </span>
@@ -441,7 +463,7 @@ function SquareCell({ sq }: { sq: Sq }) {
           ? `inset 0 0 0 0.55cqw ${ownerColor}, 0 0 0.6cqw ${ownerColor}88`
           : undefined,
       }}
-      title={sq.name}
+      title={x ? x.name : sq.name}
     >
       {/* Hình minh hoạ lớn */}
       <span
@@ -457,7 +479,7 @@ function SquareCell({ sq }: { sq: Sq }) {
           <TileIcon
             pos={sq.index}
             size="4.4cqw"
-            fallback={sq.kind === 'street' ? sq.icon : SPECIAL_ICON[sq.kind]}
+            fallback={x ? x.icon : sq.kind === 'street' ? sq.icon : SPECIAL_ICON[sq.kind]}
           />
         )}
       </span>
@@ -469,14 +491,18 @@ function SquareCell({ sq }: { sq: Sq }) {
         )}
       >
         <span className="line-clamp-2 font-bold" style={{ fontSize: '1.22cqw' }}>
-          {sq.short ?? sq.name}
+          {label}
         </span>
         {sq.kind === 'tax' && (
           <span
             className="font-semibold text-slate-500 dark:text-slate-300"
             style={{ fontSize: '1.1cqw' }}
           >
-            {formatMoney(game ? fee(game, sq.amount) : sq.amount)}
+            {xh
+              ? sq.index === 4
+                ? '10% tiền'
+                : formatMoney(XHCN.disasterFund)
+              : formatMoney(game ? fee(game, sq.amount) : sq.amount)}
           </span>
         )}
       </span>
@@ -504,11 +530,13 @@ function SquareCell({ sq }: { sq: Sq }) {
                 : undefined
             }
           >
-            {ownerColor && !st?.mortgaged && sq.kind !== 'utility' ? `Thuê ${bandText}` : bandText}
+            {ownerColor && !st?.mortgaged && (xh || sq.kind !== 'utility')
+              ? `${xh ? 'Phí' : 'Thuê'} ${bandText}`
+              : bandText}
           </span>
         </span>
       )}
-      {st && st.houses > 0 && <Buildings houses={st.houses} side={side} />}
+      {st && st.houses > 0 && <Buildings houses={st.houses} side={side} xhcn={xh} />}
       {game && isFestival(game, sq.index) && (
         <span
           className={cx(
@@ -538,7 +566,7 @@ const FEST_POS: Record<string, string> = {
 };
 
 /** Nhà / khách sạn: đặt ở mép trong (phía giữa bàn) */
-function Buildings({ houses, side }: { houses: number; side: string }) {
+function Buildings({ houses, side, xhcn }: { houses: number; side: string; xhcn?: boolean }) {
   const pos: Record<string, string> = {
     bottom: 'top-[2%] inset-x-0 justify-center',
     top: 'bottom-[2%] inset-x-0 justify-center',
@@ -550,7 +578,10 @@ function Buildings({ houses, side }: { houses: number; side: string }) {
       className={cx('absolute z-[5] flex gap-[1px] drop-shadow', pos[side])}
       style={{ fontSize: '1.35cqw' }}
     >
-      {houses === 5 ? (
+      {xhcn ? (
+        // Cờ XHCN: cấp dự án 1–3
+        Array.from({ length: houses }, (_, i) => <span key={i}>⭐</span>)
+      ) : houses === 5 ? (
         <span>🏨</span>
       ) : (
         Array.from({ length: houses }, (_, i) => <span key={i}>🏠</span>)
@@ -713,7 +744,8 @@ export function CardReveal() {
           >
             <div className="text-2xl">{card.deck === 'chance' ? '🎲' : '🧧'}</div>
             <div className="mb-1 text-xs font-bold uppercase tracking-wider text-son dark:text-nghe">
-              {DECK_NAMES[card.deck]} · {room?.players.find((p) => p.id === card.who)?.name}
+              {(isXhcnGame(game) ? XHCN_DECK_NAMES : DECK_NAMES)[card.deck]} ·{' '}
+              {room?.players.find((p) => p.id === card.who)?.name}
             </div>
             <div
               style={{ fontSize: 'max(11px, 1.75cqw)' }}
