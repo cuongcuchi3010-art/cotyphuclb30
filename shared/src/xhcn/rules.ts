@@ -1,0 +1,155 @@
+/**
+ * Cờ XHCN (bản đơn giản, xem docs/xhcn/LUAT-DON-GIAN.md): luật thuần, không I/O.
+ * Mọi con số gom ở `XHCN` để chỉnh sau khi chơi thử.
+ */
+import { ownable } from '../data/board.vi.js';
+import {
+  SECTORS,
+  XHCN_INFRA,
+  XHCN_PROJECTS,
+  xhcnSquare,
+  type Sector,
+} from '../data/board.xhcn.vi.js';
+import type { GameState, PlayerId, PlayerState } from '../types.js';
+
+export const XHCN = {
+  startingCash: 1500,
+  /** Cấp dự án tối đa (lưu ở PropertyState.houses) */
+  maxLevel: 3,
+  /** Thu nhập mỗi kỳ = giá × hệ số theo cấp */
+  incomeFactors: [0.2, 0.4, 0.65, 0.9],
+  /** Phí ghé thăm = giá × hệ số theo cấp */
+  feeFactors: [0.1, 0.35, 0.7, 1.1],
+  /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Đổi Mới) */
+  subsidy: 150,
+  /** Chi an sinh = welfare × số thứ tự kỳ */
+  welfare: 150,
+  /** Đủ 3 ngành: thu nhập dự án × */
+  balancedMult: 1.5,
+  reformCost: 200,
+  /** Đã Đổi Mới: thu nhập dự án × (mất trợ cấp) */
+  reformMult: 1.6,
+  infraIncome: 40,
+  infraFeePer: 25,
+  /** Ô 4: nộp tỉ lệ tiền mặt */
+  taxShare: 0.1,
+  /** Ô 38 */
+  disasterFund: 100,
+  /** Ô 20, khi đủ 3 ngành */
+  emulationBonus: 150,
+  /** Giới hạn thời gian ván mặc định (phút) */
+  timeLimitMinutes: 60 as const,
+} as const;
+
+export function isXhcn(s: GameState): boolean {
+  return s.rules.mode === 'xhcn';
+}
+
+export function isProjectPos(pos: number): boolean {
+  return XHCN_PROJECTS.includes(pos);
+}
+
+export function isInfraPos(pos: number): boolean {
+  return XHCN_INFRA.includes(pos);
+}
+
+export function sectorOf(pos: number): Sector | null {
+  return xhcnSquare(pos).sector ?? null;
+}
+
+/** Giá nâng 1 cấp của dự án */
+export function upgradeCost(pos: number): number {
+  return xhcnSquare(pos).upgradeCost ?? 0;
+}
+
+export function incomeAt(pos: number, level: number): number {
+  return Math.round(ownable(pos).price * XHCN.incomeFactors[level]!);
+}
+
+export function feeAt(pos: number, level: number): number {
+  return Math.round(ownable(pos).price * XHCN.feeFactors[level]!);
+}
+
+function activeOwned(s: GameState, id: PlayerId, list: readonly number[]): number[] {
+  return list.filter((i) => {
+    const st = s.properties[i];
+    return st?.owner === id && !st.mortgaged;
+  });
+}
+
+/** Số dự án đang hoạt động (không thế chấp) theo ngành */
+export function sectorCounts(s: GameState, id: PlayerId): Record<Sector, number> {
+  const out: Record<Sector, number> = { CN: 0, NN: 0, KT: 0 };
+  for (const i of activeOwned(s, id, XHCN_PROJECTS)) out[sectorOf(i)!]++;
+  return out;
+}
+
+/** Có đủ 3 ngành (mỗi ngành ít nhất 1 dự án không thế chấp) */
+export function isBalanced(s: GameState, id: PlayerId): boolean {
+  const c = sectorCounts(s, id);
+  return SECTORS.every((k) => c[k] > 0);
+}
+
+export function missingSectors(s: GameState, id: PlayerId): Sector[] {
+  const c = sectorCounts(s, id);
+  return SECTORS.filter((k) => c[k] === 0);
+}
+
+export function activeInfraCount(s: GameState, id: PlayerId): number {
+  return activeOwned(s, id, XHCN_INFRA).length;
+}
+
+/** Phí khi tỉnh khác dừng ở ô `pos` (0 nếu chưa có chủ / thế chấp) */
+export function xhcnFee(s: GameState, pos: number): number {
+  const st = s.properties[pos];
+  if (!st?.owner || st.mortgaged) return 0;
+  if (isInfraPos(pos)) return XHCN.infraFeePer * activeInfraCount(s, st.owner);
+  return feeAt(pos, st.houses);
+}
+
+export interface Settlement {
+  /** Số thứ tự kỳ */
+  k: number;
+  /** Tổng thu nhập dự án gốc (chưa nhân) */
+  projectBase: number;
+  /** Thu nhập dự án sau khi nhân đủ 3 ngành / Đổi Mới */
+  projectIncome: number;
+  infraIncome: number;
+  subsidy: number;
+  welfare: number;
+  balanced: boolean;
+  reformed: boolean;
+  net: number;
+}
+
+/** Quyết toán kỳ thứ `k` của tỉnh `p` theo tài sản hiện tại */
+export function settlementFor(
+  s: GameState,
+  p: PlayerState,
+  k: number,
+  reformed = !!p.reformed,
+): Settlement {
+  let projectBase = 0;
+  for (const i of activeOwned(s, p.id, XHCN_PROJECTS))
+    projectBase += incomeAt(i, s.properties[i]!.houses);
+  const balanced = isBalanced(s, p.id);
+  const projectIncome =
+    projectBase * (balanced ? XHCN.balancedMult : 1) * (reformed ? XHCN.reformMult : 1);
+  const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
+  const subsidy = reformed ? 0 : XHCN.subsidy;
+  const welfare = XHCN.welfare * k;
+  const net = Math.round(projectIncome + infraIncome + subsidy - welfare);
+  return { k, projectBase, projectIncome, infraIncome, subsidy, welfare, balanced, reformed, net };
+}
+
+/** Dự báo kỳ quyết toán tới */
+export function nextSettlement(s: GameState, p: PlayerState, reformed = !!p.reformed): Settlement {
+  return settlementFor(s, p, (p.settlements ?? 0) + 1, reformed);
+}
+
+/** Kỳ Đổi Mới của bot (3–6), cố định theo id để mô phỏng tái lập được */
+export function botReformAt(id: PlayerId): number {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return 3 + (h % 4);
+}
