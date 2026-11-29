@@ -407,3 +407,22 @@ Bản 3D (isometric) bị lỗi hiển thị nên đã **gỡ bỏ hoàn toàn**
 - Đấu Trí (sửa lại): tiền vào cửa ngẫu nhiên 100 tr – 1 tỷ cố định, không theo hệ số tiền phạt.
 - F15 đã bỏ theo yêu cầu (revert): không còn đáo hạn khoản vay ngân hàng.
 - F16 — Freestyle: điều kiện "không có nhà" để giao dịch / thế chấp / tặng ô chỉ xét CHÍNH ô đó (vì xây theo từng ô, không cần trọn nhóm). Cổ điển vẫn xét cả nhóm màu.
+
+## Cập nhật lần 34: chế độ Cờ XHCN
+
+Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/LUAT-DON-GIAN.md` (bản đơn giản, thay cho `docs/xhcn/SPEC.md` sau khi chủ dự án chơi thử thấy bản gốc quá khó). Đánh số **XH** vì X1–X4 đã dùng ở lần 13.
+
+| #    | Quyết định |
+| ---- | ---------- |
+| XH1  | **Luật đơn giản kiểu Cờ Tỷ Phú**: đầu tư dự án, dừng lại dự án của mình nâng 1 cấp (tối đa cấp 3), dừng ô tỉnh khác trả phí theo cấp. Bỏ độ lệch / Nguyên tắc cân đối, pha Phân bổ, tạm dừng, lạm phát, chỉ số thị trường của SPEC gốc. |
+| XH2  | **Kho Bạc (ô 0)** thay lương Khởi Hành: mỗi lần qua / dừng (kể cả bằng thẻ) quyết toán kỳ k = thu nhập dự án (×1,5 nếu đủ 3 ngành, ×1,6 nếu đã Đổi Mới) + 40 × hạ tầng + trợ cấp 150 (khi chưa Đổi Mới) − 150 × k. Âm thì thành nợ ngân hàng lý do `settlement`, xử lý bằng pha Gom tiền có sẵn. |
+| XH3  | **Đổi Mới** là hành động `reform` trong pha `awaitRoll` của mình (200, một chiều). Không thêm pha mới nên đồng hồ / bot / mất kết nối giữ nguyên. |
+| XH4  | **Bàn cờ** dùng lại 40 ô và `kind` của `board.vi.ts` (giá các ô trùng nhau); `board.xhcn.vi.ts` chỉ đổi tên, biểu tượng, ngành, giá nâng cấp. Ô đất + 2 ô tiện ích cũ (12, 28) là dự án; 4 ô công ty truyền thông là hạ tầng. Cấp dự án lưu ở `PropertyState.houses`. |
+| XH5  | **Thiếu tiền** dùng lại Gom tiền: hạ cấp (50% giá nâng) + thế chấp (50% giá) = đúng 50% vốn như "bán cho Trung ương" ở bản độc lập, lại chuộc được. Dự án thế chấp không thu nhập, không thu phí, không tính ngành. Phá sản mặc định `bankBuyout`, không đấu giá (đấu giá tắt mặc định, chủ phòng vẫn bật được). |
+| XH6  | Hàm `levelCost()` thay `houseCost` ở bán nhà, phá sản, thanh lý, tổng tài sản để dùng chung mọi chế độ (Cổ điển / Freestyle cho kết quả y như cũ). `blockHasNoBuildings` xét từng ô như Freestyle. Kho nhà không giới hạn. |
+| XH7  | **Thẻ**: 16 Chỉ Thị (bộ `chest`) + 16 Biến Động (bộ `chance`), gắn cờ `xhcn`, đặt SAU thẻ cũ trong `DECKS` nên chỉ số thẻ của ván cũ đã lưu không đổi. Hiệu ứng mới: `perSector`, `perProject`, `ifBalanced`, `ifUnbalanced`, `shareOfCash`. Trả thẻ Miễn kiểm điểm về đúng thẻ của chế độ đang chơi. |
+| XH8  | **Đơn vị tỷ**: engine giữ số nguyên; `formatMoney` có đơn vị `'ty'` ("1.500 tỷ"), client đặt theo chế độ của phòng. Nhật ký đổi tên gọi (Tạm Giữ → Thanh Tra, tiền thuê → phí ghé thăm). |
+| XH9  | **Chưa có tên tỉnh riêng** (X3 của SPEC gốc): dùng biệt danh tài khoản, để không phải đổi giao thức vào phòng. Thêm sau nếu cần. |
+| XH10 | **Bot**: mua khi còn ≥ 200, nâng dự án vừa dừng khi còn ≥ 300, Đổi Mới ở kỳ 3–6 cố định theo id. Mô phỏng bot: ván 4 tỉnh ~37 vòng (khớp bản độc lập), 2 tỉnh ~33, 6 tỉnh ~35. |
+| XH11 | `PROTOCOL_VERSION` 2 → 3 (chế độ và hành động mới), theo W11. |
+| XH12 | Mô phỏng 500 ván Cổ điển / Freestyle bằng `SIM_GAMES=500` trên máy chủ dự án (Windows, 12 luồng) báo lỗi vitest "Timeout calling onTaskUpdate" do test đồng bộ chạy lâu; lỗi có cả trên `main` trước thay đổi này. `SIM_GAMES=200` chạy sạch. |
