@@ -70,7 +70,9 @@ export type PlayerAction =
   /** Người thiếu tiền trả thuê (đang Gom tiền) xin chủ ô ban ân huệ */
   | { type: 'mercyRequest' }
   /** Chủ ô: free = giảm 100%, half = giảm 50%, full = từ chối */
-  | { type: 'mercyChoice'; choice: MercyChoice };
+  | { type: 'mercyChoice'; choice: MercyChoice }
+  /** Cờ XHCN: Đổi Mới (trước khi tung, một chiều) */
+  | { type: 'reform' };
 
 export type SystemAction =
   | { type: 'auctionClose' }
@@ -129,7 +131,28 @@ export type GameEvent =
       reason: DebtReason;
       pos?: number;
     }
-  | { t: 'collect'; playerId: PlayerId; amount: number; reason: 'card' | 'jackpot' }
+  | {
+      t: 'collect';
+      playerId: PlayerId;
+      amount: number;
+      /** emulation: Cờ XHCN, thưởng Hội Nghị Thi Đua */
+      reason: 'card' | 'jackpot' | 'emulation';
+    }
+  /** Cờ XHCN: quyết toán kỳ `k` ở Kho Bạc */
+  | {
+      t: 'settlement';
+      playerId: PlayerId;
+      k: number;
+      projectIncome: number;
+      infraIncome: number;
+      subsidy: number;
+      welfare: number;
+      balanced: boolean;
+      reformed: boolean;
+      net: number;
+    }
+  /** Cờ XHCN: Đổi Mới */
+  | { t: 'reform'; playerId: PlayerId; cost: number }
   | { t: 'card'; playerId: PlayerId; deck: DeckId; cardId: string }
   | { t: 'getJailCard'; playerId: PlayerId; deck: DeckId }
   | { t: 'jail'; playerId: PlayerId; reason: 'square' | 'card' | 'doubles' }

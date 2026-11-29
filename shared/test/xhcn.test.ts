@@ -19,7 +19,10 @@ import {
   OWNABLE_INDICES,
   ownable,
 } from '../src/index.js';
-import { mkGame, own, pl } from './helpers.js';
+import { act, mkGame, own, pl, topCard } from './helpers.js';
+
+/** Chỉ số thẻ XHCN theo id trong bộ bài */
+const card = (deck: 'chance' | 'chest', id: string) => DECKS[deck].findIndex((c) => c.id === id);
 
 const xg = (n = 2) => mkGame(n, { mode: 'xhcn', auctions: false, bankruptcyMode: 'bankBuyout' });
 
@@ -114,6 +117,191 @@ describe('Cờ XHCN: quyết toán', () => {
     expect(nextSettlement(s, p).k).toBe(5);
   });
 
+  it('qua Kho Bạc: quyết toán thay lương Khởi Hành, số kỳ tăng', () => {
+    let s = xg();
+    pl(s, 'p1').position = 36;
+    own(s, 'p1', 1, 6, 11); // đủ 3 ngành, thu gốc 60
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 3])); // 36 → 1 (dự án của mình)
+    const p = pl(s, 'p1');
+    expect(p.settlements).toBe(1);
+    expect(p.cash).toBe(1500 + 90 + 150 - 150);
+  });
+
+  it('quyết toán âm thành nợ ngân hàng, thiếu tiền thì vào Gom tiền', () => {
+    let s = xg();
+    const p0 = pl(s, 'p1');
+    Object.assign(p0, { position: 36, settlements: 4, cash: 100 });
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // 36 → 0, kỳ 5: 150 − 750 = −600
+    expect(s.phase).toEqual({ kind: 'raiseFunds', debtor: 'p1' });
+    expect(s.debts[0]).toMatchObject({ to: 'bank', amount: 600, reason: 'settlement' });
+  });
+});
+
+describe('Cờ XHCN: dừng ô', () => {
+  it('dừng lại dự án của mình: nâng đúng 1 cấp, tối đa cấp 3', () => {
+    let s = xg();
+    own(s, 'p1', 6);
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4])); // → 6
+    expect(s.buildPass).toBe(6);
+    ({ state: s } = act(s, 'p1', { type: 'build', pos: 6 }));
+    expect(s.properties[6]!.houses).toBe(1);
+    expect(pl(s, 'p1').cash).toBe(1450);
+    expect(() => act(s, 'p1', { type: 'build', pos: 6 })).toThrow('Mỗi lần dừng chỉ nâng 1 cấp');
+    s.properties[6]!.houses = 3;
+    s.buildPassCap = 4;
+    expect(() => act(s, 'p1', { type: 'build', pos: 6 })).toThrow('cấp tối đa');
+  });
+
+  it('ô 12 (tiện ích cũ) là dự án Công nghiệp, nâng cấp giá 100', () => {
+    let s = xg();
+    own(s, 'p1', 12);
+    pl(s, 'p1').position = 6;
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4])); // → 12
+    ({ state: s } = act(s, 'p1', { type: 'build', pos: 12 }));
+    expect(s.properties[12]!.houses).toBe(1);
+    expect(pl(s, 'p1').cash).toBe(1400);
+  });
+
+  it('dừng dự án tỉnh khác: trả phí theo cấp', () => {
+    let s = xg();
+    own(s, 'p2', 6);
+    s.properties[6]!.houses = 2; // 100 × 0,70
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4]));
+    expect(pl(s, 'p1').cash).toBe(1430);
+    expect(pl(s, 'p2').cash).toBe(1570);
+  });
+
+  it('ô 4 nộp 10% tiền mặt, ô 38 nộp 100', () => {
+    let s = xg();
+    pl(s, 'p1').cash = 1234;
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // → 4
+    expect(pl(s, 'p1').cash).toBe(1234 - 123);
+    let t = xg();
+    pl(t, 'p1').position = 34;
+    ({ state: t } = act(t, 'p1', { type: 'roll' }, [1, 3])); // → 38
+    expect(pl(t, 'p1').cash).toBe(1400);
+  });
+
+  it('Hội Nghị Thi Đua: đủ 3 ngành thì nhận 150', () => {
+    let s = xg();
+    own(s, 'p1', 1, 6, 11);
+    pl(s, 'p1').position = 16;
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // → 20
+    expect(pl(s, 'p1').cash).toBe(1650);
+    let t = xg();
+    own(t, 'p1', 1, 6);
+    pl(t, 'p1').position = 16;
+    ({ state: t } = act(t, 'p1', { type: 'roll' }, [1, 3]));
+    expect(pl(t, 'p1').cash).toBe(1500);
+  });
+});
+
+describe('Cờ XHCN: thẻ', () => {
+  it('perSector, perProject, ifBalanced, ifUnbalanced, shareOfCash', () => {
+    // Chỉ Thị ở ô 2 (từ 0 tung 1+1), Biến Động ở ô 7 (tung 3+4)
+    const chest = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {
+      let s = xg();
+      setup(s);
+      topCard(s, 'chest', card('chest', id));
+      ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 1]));
+      return s;
+    };
+    const chance = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {
+      let s = xg();
+      setup(s);
+      topCard(s, 'chance', card('chance', id));
+      ({ state: s } = act(s, 'p1', { type: 'roll' }, [3, 4]));
+      return s;
+    };
+    // xc02: mỗi dự án NN +30
+    expect(
+      pl(
+        chest('xc02', (s) => own(s, 'p1', 16, 18)),
+        'p1',
+      ).cash,
+    ).toBe(1560);
+    // xb06: mỗi dự án −15
+    expect(
+      pl(
+        chance('xb06', (s) => own(s, 'p1', 16, 18, 21)),
+        'p1',
+      ).cash,
+    ).toBe(1455);
+    // xc08: đủ 3 ngành +200
+    expect(
+      pl(
+        chest('xc08', (s) => own(s, 'p1', 16, 21, 26)),
+        'p1',
+      ).cash,
+    ).toBe(1700);
+    expect(
+      pl(
+        chest('xc08', (s) => own(s, 'p1', 16)),
+        'p1',
+      ).cash,
+    ).toBe(1500);
+    // xb16: chưa đủ 3 ngành −120
+    expect(
+      pl(
+        chance('xb16', (s) => own(s, 'p1', 16)),
+        'p1',
+      ).cash,
+    ).toBe(1380);
+    expect(
+      pl(
+        chance('xb16', (s) => own(s, 'p1', 16, 21, 26)),
+        'p1',
+      ).cash,
+    ).toBe(1500);
+    // xc14: nộp 10% tiền mặt
+    expect(
+      pl(
+        chest('xc14', (s) => (pl(s, 'p1').cash = 999)),
+        'p1',
+      ).cash,
+    ).toBe(899);
+  });
+
+  it('thẻ Miễn kiểm điểm XHCN trả về đúng bộ bài XHCN', () => {
+    let s = xg();
+    topCard(s, 'chest', card('chest', 'xc06'));
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 1]));
+    expect(pl(s, 'p1').jailCards).toEqual(['chest']);
+    expect(s.decks.chest).not.toContain(card('chest', 'xc06'));
+    Object.assign(pl(s, 'p1'), { inJail: true, position: 10 });
+    s.current = 0;
+    s.phase = { kind: 'awaitRoll' };
+    s.rolled = false;
+    ({ state: s } = act(s, 'p1', { type: 'useJailCard' }));
+    expect(s.decks.chest.at(-1)).toBe(card('chest', 'xc06'));
+  });
+});
+
+describe('Cờ XHCN: Đổi Mới và sụp đổ', () => {
+  it('Đổi Mới: trừ 200, một chiều, chỉ trước khi tung', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'reform' }));
+    expect(pl(s, 'p1')).toMatchObject({ reformed: true, cash: 1300 });
+    expect(() => act(s, 'p1', { type: 'reform' })).toThrow('Đổi Mới rồi');
+    expect(() => act(s, 'p2', { type: 'reform' })).toThrow();
+    expect(() => act(mkGame(), 'p1', { type: 'reform' })).toThrow('Cờ XHCN');
+  });
+
+  it('sụp đổ: tài sản về trống, không đấu giá', () => {
+    let s = xg(3);
+    own(s, 'p1', 6, 8);
+    s.properties[6]!.houses = 2;
+    Object.assign(pl(s, 'p1'), { position: 36, settlements: 9, cash: 0 });
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // kỳ 10: thâm hụt lớn
+    ({ state: s } = act(s, 'system', { type: 'autoLiquidate' }));
+    expect(pl(s, 'p1').bankrupt).toBe(true);
+    expect(s.properties[6]).toEqual({ owner: null, houses: 0, mortgaged: false });
+    expect(s.properties[8]!.owner).toBeNull();
+    expect(s.auctionQueue).toEqual([]);
+  });
+});
+
+describe('Cờ XHCN: bot', () => {
   it('kỳ Đổi Mới của bot nằm trong 3–6', () => {
     for (const id of ['a', 'b', 'bot-1', 'xyz', 'p6']) {
       const k = botReformAt(id);

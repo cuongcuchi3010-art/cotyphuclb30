@@ -78,6 +78,7 @@ export const playerActionSchema = z.discriminatedUnion('type', [
     value: z.number().int().min(0).max(3),
   }),
   z.object({ type: z.literal('mercyRequest') }),
+  z.object({ type: z.literal('reform') }),
   z.object({ type: z.literal('mercyChoice'), choice: z.enum(['free', 'half', 'full']) }),
 ]);
 

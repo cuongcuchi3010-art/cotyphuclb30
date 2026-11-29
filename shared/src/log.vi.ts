@@ -1,7 +1,8 @@
 import type { GameEvent } from './actions.js';
 import { square } from './data/board.vi.js';
 import { DECK_NAMES, cardById } from './data/cards.vi.js';
-import { formatMoney } from './format.js';
+import { XHCN_DECK_NAMES, xhcnSquare } from './data/board.xhcn.vi.js';
+import { formatMoney as formatTrieu, formatTy } from './format.js';
 import type { GameState } from './types.js';
 
 const REASON: Record<string, string> = {
@@ -14,6 +15,7 @@ const REASON: Record<string, string> = {
   collectEach: 'lì xì Tết',
   loan: 'trả nợ vay đến hạn',
   casino: 'thua cược Sòng Bạc',
+  settlement: 'thâm hụt kỳ quyết toán',
 };
 
 /** Tên hai ô Sòng Bạc (Freestyle) */
@@ -33,14 +35,19 @@ export function describeEvent(
   const name = (id: string | null | undefined) =>
     id === 'bank' ? 'Ngân hàng' : (s.players.find((p) => p.id === id)?.name ?? '?');
   const free = s.rules?.mode === 'freestyle';
+  const xhcn = s.rules?.mode === 'xhcn';
+  // Cờ XHCN: số tiền là tỷ đồng
+  const formatMoney = xhcn ? formatTy : formatTrieu;
   const sq = (i: number) =>
-    free && i === 12
-      ? CASINO_NAMES.cash
-      : free && i === 28
-        ? CASINO_NAMES.quiz
-        : free && i === 20
-          ? 'Lễ Hội'
-          : square(i).name;
+    xhcn
+      ? xhcnSquare(i).name
+      : free && i === 12
+        ? CASINO_NAMES.cash
+        : free && i === 28
+          ? CASINO_NAMES.quiz
+          : free && i === 20
+            ? 'Lễ Hội'
+            : square(i).name;
   const dice = (d: [number, number]) => `${d[0]}+${d[1]}=${d[0] + d[1]}`;
   switch (ev.t) {
     case 'orderRolls':
@@ -75,11 +82,17 @@ export function describeEvent(
       return `${name(ev.from)} trả ${formatMoney(ev.amount)} cho ${to} (${REASON[ev.reason] ?? ev.reason})`;
     }
     case 'collect':
+      if (ev.reason === 'emulation')
+        return `🏆 ${name(ev.playerId)} có đủ 3 ngành, được khen ở Hội Nghị Thi Đua: ${formatMoney(ev.amount)}`;
       return ev.reason === 'jackpot'
         ? `${name(ev.playerId)} ôm trọn Hũ tiền Cà Phê: ${formatMoney(ev.amount)}!`
         : `${name(ev.playerId)} nhận ${formatMoney(ev.amount)}`;
+    case 'settlement':
+      return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}`;
+    case 'reform':
+      return `🚀 ${name(ev.playerId)} Đổi Mới (${formatMoney(ev.cost)}): thu nhập dự án ×1,6, không còn trợ cấp`;
     case 'card':
-      return `${name(ev.playerId)} rút thẻ ${DECK_NAMES[ev.deck]}: “${cardById(ev.cardId).text}”`;
+      return `${name(ev.playerId)} rút thẻ ${(xhcn ? XHCN_DECK_NAMES : DECK_NAMES)[ev.deck]}: “${cardById(ev.cardId).text}”`;
     case 'getJailCard':
       return `${name(ev.playerId)} giữ một Thẻ Bảo Lãnh`;
     case 'jail':

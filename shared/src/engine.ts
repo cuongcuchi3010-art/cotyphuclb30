@@ -52,6 +52,16 @@ import {
   PLAYER_LOAN_MAX_TURNS,
   QUIZ_MATH_CATEGORY,
 } from './types.js';
+import {
+  XHCN,
+  isBalanced,
+  isProjectPos,
+  isXhcn,
+  sectorCounts,
+  settlementFor,
+  upgradeCost as xhcnUpgradeCost,
+  xhcnFee,
+} from './xhcn/rules.js';
 
 export class GameError extends Error {
   constructor(message: string) {
@@ -140,8 +150,10 @@ export function createGame(
       jailCards: [],
       bankrupt: false,
       stats: { rentCollected: 0, rentPaid: 0, jailVisits: 0, doubles: 0 },
+      ...(rules.mode === 'xhcn' ? { settlements: 0, reformed: false } : {}),
     };
   });
+  const xhcn = rules.mode === 'xhcn';
 
   const properties: Record<number, PropertyState> = {};
   for (const i of OWNABLE_INDICES) properties[i] = { owner: null, houses: 0, mortgaged: false };
@@ -152,12 +164,15 @@ export function createGame(
     current: 0,
     properties,
     bank:
-      rules.mode === 'freestyle'
+      rules.mode === 'freestyle' || xhcn
         ? { houses: FREESTYLE_STOCK, hotels: FREESTYLE_STOCK }
         : { houses: rules.houseStock ?? HOUSE_STOCK, hotels: rules.hotelStock ?? HOTEL_STOCK },
     decks: {
-      chance: shuffle(deckIndices('chance', rules.mode === 'freestyle', rules.devilCards), rng),
-      chest: shuffle(deckIndices('chest', rules.mode === 'freestyle', rules.devilCards), rng),
+      chance: shuffle(
+        deckIndices('chance', rules.mode === 'freestyle', rules.devilCards, xhcn),
+        rng,
+      ),
+      chest: shuffle(deckIndices('chest', rules.mode === 'freestyle', rules.devilCards, xhcn), rng),
     },
     jackpot: 0,
     phase: draw ? { kind: 'drawOrder' } : { kind: 'awaitRoll' },
@@ -256,8 +271,15 @@ export function groupHasNoBuildings(s: GameState, pos: number): boolean {
  * Cổ điển: cả nhóm màu không có nhà. Freestyle (xây theo từng ô, không cần trọn nhóm): chỉ cần chính ô đó không có nhà.
  */
 export function blockHasNoBuildings(s: GameState, pos: number): boolean {
-  if (isFreestyle(s)) return (s.properties[pos]?.houses ?? 0) === 0;
+  if (isFreestyle(s) || isXhcn(s)) return (s.properties[pos]?.houses ?? 0) === 0;
   return groupHasNoBuildings(s, pos);
+}
+
+/** Giá xây 1 cấp ở ô `pos`: Cờ XHCN theo dự án (kể cả ô 12, 28), chế độ khác là houseCost của ô đất */
+export function levelCost(s: GameState, pos: number): number {
+  if (isXhcn(s)) return xhcnUpgradeCost(pos);
+  const sq = square(pos);
+  return sq.kind === 'street' ? sq.houseCost : 0;
 }
 
 /** Trọn nhóm màu và không ô nào trong nhóm đang thế chấp */
@@ -272,7 +294,7 @@ function canBuildGroup(s: GameState, owner: PlayerId, pos: number): boolean {
 
 /** Chế độ xây nhà của ván (ván cũ chưa có trường này = Trăm điều khó; Freestyle = theo ô) */
 export function buildRuleOf(s: GameState): BuildRule {
-  if (isFreestyle(s)) return 'landing';
+  if (isFreestyle(s) || isXhcn(s)) return 'landing';
   return s.rules.buildRule ?? 'combined';
 }
 
@@ -322,6 +344,7 @@ export interface RentContext {
 
 /** Tiền thuê khi dừng ở ô `pos` (0 nếu chưa có chủ / đang thế chấp) */
 export function rentFor(s: GameState, pos: number, ctx: RentContext): number {
+  if (isXhcn(s)) return xhcnFee(s, pos);
   const base = baseRent(s, pos, ctx);
   return Math.round(base * rentMultOf(s)) * festivalMult(s, pos);
 }
@@ -396,8 +419,7 @@ export function liquidationValue(s: GameState, id: PlayerId): number {
   for (const i of OWNABLE_INDICES) {
     const st = s.properties[i]!;
     if (st.owner !== id) continue;
-    const sq = ownable(i);
-    if (sq.kind === 'street') v += st.houses * Math.floor(sq.houseCost / 2);
+    if (st.houses > 0) v += st.houses * Math.floor(levelCost(s, i) / 2);
     if (!st.mortgaged) v += mortgageValue(i);
   }
   return v;
@@ -412,7 +434,7 @@ export function netWorth(s: GameState, id: PlayerId): number {
     if (st.owner !== id) continue;
     const sq = ownable(i);
     v += st.mortgaged ? Math.floor(sq.price / 2) : sq.price;
-    if (sq.kind === 'street') v += st.houses * sq.houseCost;
+    if (st.houses > 0) v += st.houses * levelCost(s, i);
   }
   for (const l of s.loans ?? []) {
     if (l.borrower === id) v -= l.repay;
@@ -647,6 +669,17 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       requireCurrent(c, p);
       requirePhase(c, 'awaitEnd');
       nextTurn(c);
+      return;
+    case 'reform':
+      // Cờ XHCN: Đổi Mới trong lượt mình, trước khi tung. Một chiều.
+      if (!isXhcn(s)) fail('Chỉ có trong chế độ Cờ XHCN');
+      requireCurrent(c, p);
+      requirePhase(c, 'awaitRoll');
+      if (p.reformed) fail('Tỉnh đã Đổi Mới rồi');
+      if (p.cash < XHCN.reformCost) fail('Không đủ tiền Đổi Mới');
+      p.cash -= XHCN.reformCost;
+      p.reformed = true;
+      c.ev.push({ t: 'reform', playerId: p.id, cost: XHCN.reformCost });
       return;
     case 'payDebt': {
       if (s.phase.kind !== 'raiseFunds' || s.phase.debtor !== p.id) fail('Bạn không có nợ');
@@ -899,10 +932,34 @@ function moveBy(c: Ctx, p: PlayerState, steps: number, byDice = false): void {
   p.position = to;
   c.ev.push({ t: 'move', playerId: p.id, from, to, steps });
   if (from + steps >= BOARD_SIZE) {
+    if (isXhcn(c.s)) {
+      xhcnSettle(c, p);
+      return;
+    }
     const amount = byDice && to === 0 && c.s.rules.doubleGo ? goSalary(c.s) * 2 : goSalary(c.s);
     p.cash += amount;
     c.ev.push({ t: 'passGo', playerId: p.id, amount });
   }
+}
+
+/** Cờ XHCN: qua / dừng Kho Bạc thì quyết toán một kỳ. Âm thì thành khoản nợ ngân hàng. */
+function xhcnSettle(c: Ctx, p: PlayerState): void {
+  p.settlements = (p.settlements ?? 0) + 1;
+  const r = settlementFor(c.s, p, p.settlements);
+  c.ev.push({
+    t: 'settlement',
+    playerId: p.id,
+    k: r.k,
+    projectIncome: Math.round(r.projectIncome),
+    infraIncome: r.infraIncome,
+    subsidy: r.subsidy,
+    welfare: r.welfare,
+    balanced: r.balanced,
+    reformed: r.reformed,
+    net: r.net,
+  });
+  if (r.net >= 0) p.cash += r.net;
+  else c.s.debts.push({ from: p.id, to: 'bank', amount: -r.net, reason: 'settlement' });
 }
 
 function moveToForward(c: Ctx, p: PlayerState, to: number): void {
@@ -933,6 +990,16 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
       c.ev.push({ t: 'offer', playerId: p.id, pos });
       return;
     }
+    if (isXhcn(s) && st.owner === p.id) {
+      // Dừng lại dự án của mình: được nâng 1 cấp (tối đa cấp 3)
+      if (isProjectPos(pos) && !st.mortgaged && st.houses < XHCN.maxLevel) {
+        s.buildPass = pos;
+        s.buildPassLevel = st.houses;
+        s.buildPassCap = st.houses + 1;
+        c.ev.push({ t: 'buildChance', playerId: p.id, pos });
+      }
+      return;
+    }
     if (st.owner === p.id && sq.kind === 'street' && buildPassEligible(s, p.id, pos)) {
       s.buildPass = pos;
       s.buildPassLevel = st.houses;
@@ -949,6 +1016,10 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
     }
     const amount = rentFor(s, pos, ctx);
     if (amount > 0) s.debts.push({ from: p.id, to: owner.id, amount, reason: 'rent', pos });
+    return;
+  }
+  if (isXhcn(s) && (sq.kind === 'tax' || sq.kind === 'parking')) {
+    xhcnSpecialSquare(c, p, pos);
     return;
   }
   switch (sq.kind) {
@@ -986,17 +1057,54 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
 // Thẻ bài
 // ---------------------------------------------------------------------------
 
+/** Cờ XHCN: ô 4 (nộp 10% tiền mặt), ô 38 (Quỹ Thiên Tai), ô 20 (Hội Nghị Thi Đua) */
+function xhcnSpecialSquare(c: Ctx, p: PlayerState, pos: number): void {
+  const { s } = c;
+  if (pos === PARKING_INDEX) {
+    if (isBalanced(s, p.id)) {
+      p.cash += XHCN.emulationBonus;
+      c.ev.push({ t: 'collect', playerId: p.id, amount: XHCN.emulationBonus, reason: 'emulation' });
+    }
+    return;
+  }
+  const amount =
+    pos === 4
+      ? Math.round(Math.max(0, p.cash) * XHCN.taxShare)
+      : pos === 38
+        ? XHCN.disasterFund
+        : 0;
+  if (amount > 0) s.debts.push({ from: p.id, to: 'bank', amount, reason: 'tax', pos });
+}
+
+function cardsEnabledFor(s: GameState) {
+  return (card: (typeof DECKS)[DeckId][number]) =>
+    cardEnabled(card, isFreestyle(s), !!s.rules.devilCards, isXhcn(s));
+}
+
 function returnJailCard(s: GameState, deck: DeckId): void {
-  const idx = DECKS[deck].findIndex((card) => card.effect.type === 'jailFree');
+  const enabled = cardsEnabledFor(s);
+  const idx = DECKS[deck].findIndex((card) => card.effect.type === 'jailFree' && enabled(card));
   s.decks[deck].push(idx);
+}
+
+/** Cờ XHCN: thẻ cộng (+) / trừ (−) tiền của người rút */
+function cardMoney(c: Ctx, p: PlayerState, amount: number): void {
+  if (amount > 0) {
+    p.cash += amount;
+    c.ev.push({ t: 'collect', playerId: p.id, amount, reason: 'card' });
+  } else if (amount < 0) {
+    c.s.debts.push({ from: p.id, to: 'bank', amount: -amount, reason: 'card' });
+  } else {
+    c.ev.push({ t: 'cardNoEffect', playerId: p.id });
+  }
 }
 
 function drawCard(c: Ctx, p: PlayerState, deck: DeckId): void {
   const { s } = c;
   let idx = s.decks[deck].shift();
   // Ván Cổ điển lưu từ trước có thể còn thẻ chỉ-Freestyle trong bộ: bỏ hẳn thẻ đó
-  while (idx !== undefined && !cardEnabled(DECKS[deck][idx]!, isFreestyle(s), !!s.rules.devilCards))
-    idx = s.decks[deck].shift();
+  const enabled = cardsEnabledFor(s);
+  while (idx !== undefined && !enabled(DECKS[deck][idx]!)) idx = s.decks[deck].shift();
   if (idx === undefined) return; // không thể xảy ra (bộ bài luôn có ít nhất 15 thẻ)
   const card = DECKS[deck][idx]!;
   c.ev.push({ t: 'card', playerId: p.id, deck, cardId: card.id });
@@ -1183,6 +1291,23 @@ function applyCard(c: Ctx, p: PlayerState, e: CardEffect): void {
       c.ev.push({ t: 'choosing', playerId: p.id, choice: 'teleport' });
       return;
     }
+    case 'perSector':
+      cardMoney(c, p, e.amount * sectorCounts(s, p.id)[e.sector]);
+      return;
+    case 'perProject': {
+      const n = Object.values(sectorCounts(s, p.id)).reduce((a, b) => a + b, 0);
+      cardMoney(c, p, e.amount * n);
+      return;
+    }
+    case 'ifBalanced':
+      cardMoney(c, p, isBalanced(s, p.id) ? e.amount : 0);
+      return;
+    case 'ifUnbalanced':
+      cardMoney(c, p, isBalanced(s, p.id) ? 0 : -e.amount);
+      return;
+    case 'shareOfCash':
+      cardMoney(c, p, -Math.round(Math.max(0, p.cash) * e.share));
+      return;
     case 'freeProperty': {
       const free = OWNABLE_INDICES.filter(
         (i) => s.properties[i]!.owner === null && !casinoKindAt(s, i),
@@ -2153,6 +2278,7 @@ function requireOwnedStreet(s: GameState, p: PlayerState, pos: number): StreetSq
  * Khi phải bước vào ô: mỗi lần dừng xây tuỳ ý tới 4 nhà; khách sạn chỉ khi lúc bước vào đã có 4 nhà.
  */
 export function canBuild(s: GameState, p: PlayerState, pos: number): string | null {
+  if (isXhcn(s)) return canUpgradeXhcn(s, p, pos);
   const sq = square(pos);
   if (sq.kind !== 'street') return 'Chỉ xây nhà trên ô đất';
   const st = s.properties[pos]!;
@@ -2179,13 +2305,26 @@ export function canBuild(s: GameState, p: PlayerState, pos: number): string | nu
   return null;
 }
 
+/** Cờ XHCN: dừng lại dự án của mình thì nâng 1 cấp, tối đa cấp 3 */
+function canUpgradeXhcn(s: GameState, p: PlayerState, pos: number): string | null {
+  if (!isProjectPos(pos)) return 'Chỉ nâng cấp được dự án';
+  const st = s.properties[pos]!;
+  if (st.owner !== p.id) return 'Dự án này không phải của bạn';
+  if (st.mortgaged) return 'Dự án đang thế chấp';
+  if (st.houses >= XHCN.maxLevel) return `Dự án đã ở cấp tối đa (${XHCN.maxLevel})`;
+  if (s.buildPass !== pos) return 'Chỉ được nâng cấp khi dừng lại ô này';
+  if (s.buildPassCap != null && st.houses >= s.buildPassCap) return 'Mỗi lần dừng chỉ nâng 1 cấp';
+  if (p.cash < xhcnUpgradeCost(pos)) return 'Không đủ tiền';
+  return null;
+}
+
 function build(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
   const err = canBuild(s, p, pos);
   if (err) fail(err);
-  const sq = square(pos) as StreetSquare;
+  const cost = levelCost(s, pos);
   const st = s.properties[pos]!;
-  p.cash -= sq.houseCost;
+  p.cash -= cost;
   if (st.houses === 4) {
     s.bank.hotels--;
     s.bank.houses += 4;
@@ -2193,12 +2332,12 @@ function build(c: Ctx, p: PlayerState, pos: number): void {
     s.bank.houses--;
   }
   st.houses++;
-  c.ev.push({ t: 'build', playerId: p.id, pos, level: st.houses, cost: sq.houseCost });
+  c.ev.push({ t: 'build', playerId: p.id, pos, level: st.houses, cost });
 }
 
 export function canSell(s: GameState, p: PlayerState, pos: number): string | null {
   const sq = square(pos);
-  if (sq.kind !== 'street') return 'Ô này không có nhà';
+  if (isXhcn(s) ? !isProjectPos(pos) : sq.kind !== 'street') return 'Ô này không có nhà';
   const st = s.properties[pos]!;
   if (st.owner !== p.id) return 'Ô này không phải của bạn';
   if (st.houses === 0) return 'Ô này không có nhà';
@@ -2209,9 +2348,9 @@ function sellBuilding(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
   const err = canSell(s, p, pos);
   if (err) fail(err);
-  const sq = requireOwnedStreet(s, p, pos);
+  if (!isXhcn(s)) requireOwnedStreet(s, p, pos);
   const st = s.properties[pos]!;
-  const half = Math.floor(sq.houseCost / 2);
+  const half = Math.floor(levelCost(s, pos) / 2);
   let refund: number;
   if (st.houses === HOTEL_LEVEL) {
     // Đổi khách sạn lấy 4 nhà; nếu kho thiếu thì xuống mức nhà kho đáp ứng được
@@ -2291,10 +2430,9 @@ function bankrupt(c: Ctx, p: PlayerState, to: Creditor): void {
   for (const i of OWNABLE_INDICES) {
     const st = s.properties[i]!;
     if (st.owner !== p.id || st.houses === 0) continue;
-    const sq = ownable(i) as StreetSquare;
     if (st.houses === HOTEL_LEVEL) s.bank.hotels++;
     else s.bank.houses += st.houses;
-    if (to !== 'bank') p.cash += st.houses * Math.floor(sq.houseCost / 2);
+    if (to !== 'bank') p.cash += st.houses * Math.floor(levelCost(s, i) / 2);
     st.houses = 0;
   }
 
@@ -2393,9 +2531,7 @@ function autoLiquidate(c: Ctx, id: PlayerId): void {
     OWNABLE_INDICES.filter((i) => {
       const st = s.properties[i]!;
       return st.owner === id && st.houses > 0;
-    }).sort(
-      (a, b) => (ownable(a) as StreetSquare).houseCost - (ownable(b) as StreetSquare).houseCost,
-    );
+    }).sort((a, b) => levelCost(s, a) - levelCost(s, b));
   for (let guard = 0; guard < 200 && p.cash < need(); guard++) {
     const candidates = streets().filter((i) => canSell(s, p, i) === null);
     if (candidates.length === 0) break;
