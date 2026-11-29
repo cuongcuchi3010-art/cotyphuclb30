@@ -10,6 +10,9 @@ import {
   casinoStakeTargets,
   mercyDebt,
   FREESTYLE_STOCK,
+  XHCN,
+  XHCN_PROJECTS,
+  botDecision,
   createGame,
   seededRng,
   shuffle,
@@ -55,8 +58,16 @@ function checkInvariants(s: GameState): void {
     if (!st.owner && (st.houses > 0 || st.mortgaged))
       throw new Error(`Ô ${i} của ngân hàng có trạng thái lạ`);
   }
-  const H = s.rules.mode === 'freestyle' ? FREESTYLE_STOCK : s.rules.houseStock;
-  const K = s.rules.mode === 'freestyle' ? FREESTYLE_STOCK : s.rules.hotelStock;
+  const xhcn = s.rules.mode === 'xhcn';
+  const unlimited = s.rules.mode === 'freestyle' || xhcn;
+  const H = unlimited ? FREESTYLE_STOCK : s.rules.houseStock;
+  const K = unlimited ? FREESTYLE_STOCK : s.rules.hotelStock;
+  if (xhcn)
+    for (const i of OWNABLE_INDICES) {
+      const st = s.properties[i]!;
+      if (st.houses < 0 || st.houses > XHCN.maxLevel) throw new Error(`Ô ${i} cấp ${st.houses}`);
+      if (st.houses > 0 && !XHCN_PROJECTS.includes(i)) throw new Error(`Ô ${i} không phải dự án`);
+    }
   if (houses > H || hotels > K) throw new Error('Vượt giới hạn kho');
   if (houses + s.bank.houses !== H) throw new Error(`Lệch kho nhà ${houses}+${s.bank.houses}`);
   if (hotels + s.bank.hotels !== K) throw new Error('Lệch kho khách sạn');
@@ -68,7 +79,7 @@ function checkInvariants(s: GameState): void {
     const held = s.players.reduce((a, p) => a + p.jailCards.filter((d) => d === deck).length, 0);
     if (
       s.decks[deck].length + held !==
-      deckIndices(deck, s.rules.mode === 'freestyle', s.rules.devilCards).length
+      deckIndices(deck, s.rules.mode === 'freestyle', s.rules.devilCards, xhcn).length
     )
       throw new Error(`Bộ ${deck} lệch số thẻ`);
   }
@@ -183,6 +194,78 @@ function step(s: GameState, rng: Rng): GameState {
   if (ph.kind === 'raiseFunds')
     return applyAction(s, 'system', { type: 'autoLiquidate' }, rng).state;
   throw new Error(`Kẹt: không có hành động hợp lệ ở pha ${ph.kind}`);
+}
+
+const XHCN_RULES = { mode: 'xhcn', auctions: false, bankruptcyMode: 'bankBuyout' } as const;
+
+/** Cờ XHCN, hành động ngẫu nhiên (kể cả giao dịch, vay, thế chấp): giữ invariant, mọi ván kết thúc */
+export function runXhcnSimulation(
+  from: number,
+  count: number,
+): { finished: number; capped: number } {
+  let finished = 0;
+  let capped = 0;
+  for (let g = from; g < from + count; g++) {
+    const rng = seededRng(5000 + g);
+    const n = 2 + (g % 5);
+    let { state: s } = createGame(
+      Array.from({ length: n }, (_, i) => ({ id: `b${i}`, name: `Bot ${i}`, token: TOKENS[i]! })),
+      { ...XHCN_RULES, auctions: g % 5 === 0, mercy: g % 3 !== 0 },
+      rng,
+    );
+    let actions = 0;
+    while (s.phase.kind !== 'gameOver' && s.turn < 2000) {
+      s = step(s, rng);
+      checkInvariants(s);
+      if (++actions > 100_000) throw new Error(`Ván XHCN ${g}: quá nhiều hành động`);
+    }
+    if (s.phase.kind === 'gameOver') finished++;
+    else capped++;
+  }
+  return { finished, capped };
+}
+
+/** Cờ XHCN, mọi người là bot của game: trả về số vòng mỗi ván (lượt / số người) */
+export function runXhcnBotGames(
+  n: number,
+  count: number,
+  seed = 1,
+): { rounds: number[]; firstOut: number[]; reformWins: number; wins: number } {
+  const rounds: number[] = [];
+  const firstOut: number[] = [];
+  let reformWins = 0;
+  let wins = 0;
+  for (let g = 0; g < count; g++) {
+    const rng = seededRng(seed * 100_000 + g);
+    let { state: s } = createGame(
+      Array.from({ length: n }, (_, i) => ({
+        id: `g${g}b${i}`,
+        name: `Bot ${i}`,
+        token: TOKENS[i]!,
+      })),
+      { ...XHCN_RULES, mercy: false },
+      rng,
+      { drawOrder: false },
+    );
+    let firstTurn = 0;
+    for (let k = 0; s.phase.kind !== 'gameOver' && k < 200_000; k++) {
+      const actor = actingPlayer(s);
+      const plan = actor ? botDecision(s, actor) : null;
+      if (!plan) throw new Error(`Bot kẹt ở pha ${s.phase.kind}`);
+      s = applyAction(s, plan.by, plan.action, rng).state;
+      checkInvariants(s);
+      if (!firstTurn && s.players.some((p) => p.bankrupt)) firstTurn = s.turn;
+    }
+    if (s.phase.kind !== 'gameOver') throw new Error('Ván bot không kết thúc');
+    rounds.push(s.turn / n);
+    firstOut.push(firstTurn / n);
+    const w = s.players.find((p) => p.id === s.winner);
+    if (w) {
+      wins++;
+      if (w.reformed) reformWins++;
+    }
+  }
+  return { rounds, firstOut, reformWins, wins };
 }
 
 export function runSimulation(from: number, count: number): { finished: number; capped: number } {

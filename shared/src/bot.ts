@@ -11,9 +11,11 @@ import {
   festivalTargets,
   giftTargets,
   getPlayer,
+  levelCost,
   liquidationValue,
   totalOwed,
 } from './engine.js';
+import { XHCN, botReformAt, isXhcn } from './xhcn/rules.js';
 import type { GameState, PlayerId, Rng } from './types.js';
 
 export interface Plan {
@@ -74,10 +76,20 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
     return null;
   }
   if (currentPlayer(s).id !== botId) return null;
+  const xhcn = isXhcn(s);
   switch (ph.kind) {
     case 'awaitRoll':
       if (me.inJail && me.jailCards.length > 0)
         return { by: botId, action: { type: 'useJailCard' } };
+      // Cờ XHCN: Đổi Mới ở một kỳ cố định (3–6) nếu còn đủ tiền
+      if (
+        xhcn &&
+        !me.reformed &&
+        !s.rolled &&
+        (me.settlements ?? 0) + 1 >= botReformAt(botId) &&
+        me.cash - XHCN.reformCost >= BOT_RESERVE
+      )
+        return { by: botId, action: { type: 'reform' } };
       return { by: botId, action: { type: 'roll' } };
     case 'awaitBuy': {
       const price = ownable(ph.pos).price;
@@ -87,6 +99,17 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
       };
     }
     case 'awaitEnd': {
+      // Cờ XHCN: nâng dự án vừa dừng lại nếu sau khi trả còn ≥ 300
+      if (xhcn) {
+        const pos = s.buildPass;
+        if (
+          pos != null &&
+          canBuild(s, me, pos) === null &&
+          me.cash - levelCost(s, pos) >= BOT_RESERVE + 100
+        )
+          return { by: botId, action: { type: 'build', pos } };
+        return { by: botId, action: { type: 'endTurn' } };
+      }
       for (const i of OWNABLE_INDICES) {
         if (s.properties[i]!.owner !== botId) continue;
         const sq = ownable(i);
@@ -114,6 +137,7 @@ export function candidateActions(s: GameState, id: PlayerId, rng: Rng): PlayerAc
     { type: 'endTurn' },
     { type: 'payDebt' },
     { type: 'declareBankruptcy' },
+    { type: 'reform' },
   ];
   if (s.phase.kind === 'drawOrder')
     for (let k = 0; k < s.players.length; k++) out.push({ type: 'drawLot', card: k });

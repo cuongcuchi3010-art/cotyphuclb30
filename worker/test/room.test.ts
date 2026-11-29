@@ -180,6 +180,54 @@ describe('Phòng chơi', () => {
     expect(b.room.game!.bank).toEqual({ houses: 48, hotels: 16 });
   });
 
+  it('Cờ XHCN: tạo phòng, Đổi Mới, chơi qua Kho Bạc bằng hết giờ lượt', () => {
+    const { env, a, b, c } = setup3();
+    a.msg({
+      type: 'setRules',
+      rules: {
+        startingCash: 1500,
+        jackpot: false,
+        doubleGo: false,
+        auctions: false,
+        timeLimitMinutes: 60,
+        turnTimerSec: 60,
+        houseStock: 32,
+        hotelStock: 12,
+        showStandings: false,
+        buildRule: 'landing',
+        festivalSquare: false,
+        maxFestivals: 3,
+        mode: 'xhcn',
+        goSalary: 200,
+        rentMult: 1,
+        feeMult: 1,
+        casinoMaxBet: 0,
+        firstBuildMax: 0,
+        bankruptcyMode: 'bankBuyout',
+        mercy: true,
+        devilCards: false,
+        quizCategories: [],
+        quizDifficulties: [],
+      },
+    });
+    a.msg({ type: 'start' });
+    drawAll(env);
+    const g0 = a.room.game!;
+    expect(g0.rules.mode).toBe('xhcn');
+    expect(g0.players.every((p) => p.settlements === 0 && p.reformed === false)).toBe(true);
+    // Người đi đầu Đổi Mới trước khi tung
+    const first = [a, b, c].find((x) => x.playerId === g0.players[g0.current]!.id)!;
+    first.msg({ type: 'action', action: { type: 'reform' } });
+    expect(first.lastError).toBeUndefined();
+    const me = a.room.game!.players.find((p) => p.id === first.playerId)!;
+    expect(me).toMatchObject({ reformed: true, cash: 1300 });
+    // Để đồng hồ lượt tự chơi cho tới khi có người qua Kho Bạc
+    for (let k = 0; k < 80 && !a.room.game!.players.some((p) => (p.settlements ?? 0) > 0); k++)
+      env.advance(61_000);
+    expect(a.room.game!.players.some((p) => (p.settlements ?? 0) > 0)).toBe(true);
+    expect(a.room.log.some((l) => l.text.includes('quyết toán kỳ 1'))).toBe(true);
+  });
+
   it('mật khẩu phòng', () => {
     const env = new FakeEnv();
     const a = env.connect('Lan');
