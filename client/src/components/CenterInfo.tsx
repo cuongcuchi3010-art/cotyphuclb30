@@ -101,7 +101,7 @@ export function CenterInfo() {
         style={{ fontSize: '1.25cqw' }}
       >
         {game.rules.mode === 'xhcn' ? (
-          <span>⭐ Cờ XHCN · chi an sinh {XHCN.welfare} tỷ × số kỳ</span>
+          <span>⭐ Cờ XHCN · chi an sinh {XHCN.welfare} tỷ × hệ số kỳ (1; 1,5; 2…)</span>
         ) : game.rules.mode === 'freestyle' ? (
           <span>🎰 Freestyle · 🏠 không giới hạn</span>
         ) : (

@@ -92,7 +92,10 @@ describe('Cờ XHCN: quyết toán', () => {
     const s = xg();
     const r = settlementFor(s, pl(s, 'p1'), 1);
     expect(r.net).toBe(XHCN.subsidy - XHCN.welfare);
-    expect(settlementFor(s, pl(s, 'p1'), 3).welfare).toBe(450);
+    // Hệ số an sinh: 1; 1,5; 2; 2,5
+    expect(settlementFor(s, pl(s, 'p1'), 2).welfare).toBe(225);
+    expect(settlementFor(s, pl(s, 'p1'), 3).welfare).toBe(300);
+    expect(settlementFor(s, pl(s, 'p1'), 4).welfare).toBe(375);
   });
 
   it('đủ 3 ngành ×1,5, hạ tầng +40, Tự Chủ Tài Chính ×1,6 và mất trợ cấp', () => {
@@ -103,11 +106,11 @@ describe('Cờ XHCN: quyết toán', () => {
     expect(plan.projectBase).toBe(60);
     expect(plan.projectIncome).toBe(90);
     expect(plan.infraIncome).toBe(40);
-    expect(plan.net).toBe(90 + 40 + 150 - 300);
+    expect(plan.net).toBe(90 + 40 + 150 - 225); // kỳ 2: an sinh 150 × 1,5
     const reform = settlementFor(s, p, 2, true);
     expect(reform.projectIncome).toBeCloseTo(144);
     expect(reform.subsidy).toBe(0);
-    expect(reform.net).toBe(144 + 40 - 300);
+    expect(reform.net).toBe(144 + 40 - 225);
   });
 
   it('nextSettlement dùng số kỳ tiếp theo', () => {
@@ -131,9 +134,9 @@ describe('Cờ XHCN: quyết toán', () => {
     let s = xg();
     const p0 = pl(s, 'p1');
     Object.assign(p0, { position: 36, settlements: 4, cash: 100 });
-    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // 36 → 0, kỳ 5: 150 − 750 = −600
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // 36 → 0, kỳ 5: 150 − 150 × 3 = −300
     expect(s.phase).toEqual({ kind: 'raiseFunds', debtor: 'p1' });
-    expect(s.debts[0]).toMatchObject({ to: 'bank', amount: 600, reason: 'settlement' });
+    expect(s.debts[0]).toMatchObject({ to: 'bank', amount: 300, reason: 'settlement' });
   });
 });
 

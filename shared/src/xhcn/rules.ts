@@ -22,8 +22,10 @@ export const XHCN = {
   feeFactors: [0.1, 0.35, 0.7, 1.1],
   /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Tự Chủ Tài Chính) */
   subsidy: 150,
-  /** Chi an sinh = welfare × số thứ tự kỳ */
+  /** Chi an sinh = welfare × hệ số kỳ (kỳ 1: ×1, mỗi kỳ sau +0,5 → 1; 1,5; 2; 2,5…) */
   welfare: 150,
+  /** Hệ số an sinh tăng thêm mỗi kỳ */
+  welfareStep: 0.5,
   /** Đủ 3 ngành: thu nhập dự án × */
   balancedMult: 1.5,
   reformCost: 200,
@@ -122,6 +124,11 @@ export interface Settlement {
   net: number;
 }
 
+/** Hệ số chi an sinh của kỳ thứ `k`: 1; 1,5; 2; 2,5… */
+export function welfareFactor(k: number): number {
+  return 1 + XHCN.welfareStep * Math.max(0, k - 1);
+}
+
 /** Quyết toán kỳ thứ `k` của tỉnh `p` theo tài sản hiện tại */
 export function settlementFor(
   s: GameState,
@@ -137,7 +144,7 @@ export function settlementFor(
     projectBase * (balanced ? XHCN.balancedMult : 1) * (reformed ? XHCN.reformMult : 1);
   const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
   const subsidy = reformed ? 0 : XHCN.subsidy;
-  const welfare = XHCN.welfare * k;
+  const welfare = Math.round(XHCN.welfare * welfareFactor(k));
   const net = Math.round(projectIncome + infraIncome + subsidy - welfare);
   return { k, projectBase, projectIncome, infraIncome, subsidy, welfare, balanced, reformed, net };
 }
