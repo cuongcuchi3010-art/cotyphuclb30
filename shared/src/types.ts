@@ -212,6 +212,18 @@ export interface Loan {
   repay: number;
   /** Số lượt (của người vay) còn lại trước khi đến hạn */
   turnsLeft: number;
+  /**
+   * Cờ XHCN: vốn vay ODA — không có hạn trả, lãi trả ở mỗi kỳ quyết toán, cam kết có thêm ít nhất
+   * 1 hạ tầng trong 2 kỳ quyết toán (không đạt thì ODA bị thu hồi, trả gốc ngay).
+   */
+  oda?: {
+    /** Số hạ tầng (đang hoạt động) lúc vay */
+    infraBase: number;
+    /** Phải đạt cam kết chậm nhất ở kỳ quyết toán thứ này */
+    deadline: number;
+    /** Đã có thêm hạ tầng: hết điều kiện cam kết */
+    met: boolean;
+  };
 }
 
 /** Đề nghị vay / cho vay giữa người chơi, chờ người kia đồng ý */

@@ -24,6 +24,10 @@ export const XHCN = {
   subsidy: 150,
   /** Chi an sinh = welfare × số thứ tự kỳ */
   welfare: 150,
+  /** Vốn vay ODA: lãi mỗi kỳ quyết toán (% tiền gốc) */
+  odaRatePct: 10,
+  /** ODA: số kỳ quyết toán để có thêm ít nhất 1 hạ tầng */
+  odaCommitSettlements: 2,
   /** Đủ 3 ngành: thu nhập dự án × */
   balancedMult: 1.5,
   reformCost: 200,
@@ -117,6 +121,8 @@ export interface Settlement {
   infraIncome: number;
   subsidy: number;
   welfare: number;
+  /** Lãi vốn vay ODA phải trả kỳ này */
+  odaInterest: number;
   balanced: boolean;
   reformed: boolean;
   net: number;
@@ -138,8 +144,27 @@ export function settlementFor(
   const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
   const subsidy = reformed ? 0 : XHCN.subsidy;
   const welfare = XHCN.welfare * k;
-  const net = Math.round(projectIncome + infraIncome + subsidy - welfare);
-  return { k, projectBase, projectIncome, infraIncome, subsidy, welfare, balanced, reformed, net };
+  const odaInterest = odaInterestOf(s, p.id);
+  const net = Math.round(projectIncome + infraIncome + subsidy - welfare - odaInterest);
+  return {
+    k,
+    projectBase,
+    projectIncome,
+    infraIncome,
+    subsidy,
+    welfare,
+    odaInterest,
+    balanced,
+    reformed,
+    net,
+  };
+}
+
+/** Lãi vốn vay ODA mỗi kỳ quyết toán của một tỉnh (10% tiền gốc các khoản ODA đang vay) */
+export function odaInterestOf(s: GameState, id: PlayerId): number {
+  return (s.loans ?? [])
+    .filter((l) => l.oda && l.borrower === id)
+    .reduce((a, l) => a + Math.ceil((l.principal * XHCN.odaRatePct) / 100), 0);
 }
 
 /** Dự báo kỳ quyết toán tới */

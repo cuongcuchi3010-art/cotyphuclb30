@@ -8,6 +8,7 @@ import {
   PLAYER_LOAN_MAX_TURNS,
   bankLoanPrincipal,
   bankLoanRepay,
+  XHCN,
   canBorrowFromBank,
   canBuild,
   formatMoney,
@@ -466,6 +467,7 @@ function LoanTab() {
   const [pAmount, setPAmount] = useState(100);
   const [pRepay, setPRepay] = useState(120);
   const [pTurns, setPTurns] = useState(5);
+  const xh = game?.rules.mode === 'xhcn';
   if (!room || !game || !me)
     return <div className="p-3 text-sm text-gray-500">{S.game.spectating}</div>;
   const meP = game.players.find((p) => p.id === me);
@@ -496,9 +498,11 @@ function LoanTab() {
     <div className="space-y-3 p-1 text-sm">
       {/* Vay ngân hàng */}
       <div className="rounded-2xl bg-white/70 p-3 dark:bg-white/5">
-        <div className="font-bold">🏦 {S.loan.bankTitle}</div>
+        <div className="font-bold">{xh ? `🌐 ${S.loan.odaTitle}` : `🏦 ${S.loan.bankTitle}`}</div>
         <div className="text-xs text-gray-500">
-          {S.loan.bankInfo(BANK_LOAN_RATE_PCT, BANK_LOAN_TURNS, formatMoney(loanMax))}
+          {xh
+            ? S.loan.odaInfo(XHCN.odaRatePct, XHCN.odaCommitSettlements, formatMoney(loanMax))
+            : S.loan.bankInfo(BANK_LOAN_RATE_PCT, BANK_LOAN_TURNS, formatMoney(loanMax))}
         </div>
         <div className="mt-2 flex flex-wrap gap-1">
           {[50, 100, 200, 500, 1000, 2000]
@@ -528,10 +532,23 @@ function LoanTab() {
           />
         </div>
         <div className="mt-1 text-xs">
-          {S.loan.repay}: <b>{formatMoney(bankLoanRepay(amount))}</b> ·{' '}
-          {S.loan.available(formatMoney(left))}
+          {xh ? (
+            <>
+              {S.loan.odaInterest}:{' '}
+              <b>{formatMoney(Math.ceil((amount * XHCN.odaRatePct) / 100))}</b>
+            </>
+          ) : (
+            <>
+              {S.loan.repay}: <b>{formatMoney(bankLoanRepay(amount))}</b>
+            </>
+          )}{' '}
+          · {S.loan.available(formatMoney(left))}
         </div>
-        {!canBank && <div className="mt-1 text-xs text-gray-500">{S.loan.onlyTurn}</div>}
+        {!canBank && (
+          <div className="mt-1 text-xs text-gray-500">
+            {xh ? S.loan.odaOnlyTurn : S.loan.onlyTurn}
+          </div>
+        )}
         <Btn
           className="mt-2"
           disabled={!canBank || amount < 10 || amount > left}
@@ -548,8 +565,17 @@ function LoanTab() {
         {myLoans.map((l) => (
           <div key={l.id} className="mt-1 flex items-center justify-between gap-2">
             <span>
-              {l.lender === 'bank' ? `🏦 ${S.loan.bank}` : nameOf(room, l.lender)}:{' '}
-              <b>{formatMoney(l.repay)}</b> · {S.loan.turnsLeft(l.turnsLeft)}
+              {l.oda
+                ? `🌐 ${S.loan.odaShort}`
+                : l.lender === 'bank'
+                  ? `🏦 ${S.loan.bank}`
+                  : nameOf(room, l.lender)}
+              : <b>{formatMoney(l.repay)}</b> ·{' '}
+              {l.oda
+                ? `${S.loan.odaPerSettlement(formatMoney(Math.ceil((l.principal * XHCN.odaRatePct) / 100)))} · ${
+                    l.oda.met ? S.loan.odaMet : S.loan.odaDue(l.oda.deadline)
+                  }`
+                : S.loan.turnsLeft(l.turnsLeft)}
             </span>
             <Btn
               variant="gold"

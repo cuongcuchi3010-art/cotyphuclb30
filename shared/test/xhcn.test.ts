@@ -310,3 +310,50 @@ describe('Cờ XHCN: bot', () => {
     }
   });
 });
+
+describe('Cờ XHCN: vốn vay ODA', () => {
+  /** p1 đi từ ô 36 qua Kho Bạc (quyết toán) rồi tới ô 2 (Chỉ Thị) */
+  const settle = (s: ReturnType<typeof xg>) => {
+    pl(s, 'p1').position = 36;
+    s.phase = { kind: 'awaitRoll' };
+    s.rolled = false;
+    s.current = 0;
+    return act(s, 'p1', { type: 'roll' }, [1, 3]).state; // 36 → 0 (dừng Kho Bạc)
+  };
+
+  it('vay ODA: không có hạn trả, lãi 10% trừ ở mỗi kỳ quyết toán', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
+    const l = s.loans[0]!;
+    expect(l.oda).toEqual({ infraBase: 0, deadline: 2, met: false });
+    expect(l.repay).toBe(400);
+    expect(settlementFor(s, pl(s, 'p1'), 1).odaInterest).toBe(40);
+    const before = pl(s, 'p1').cash;
+    s = settle(s);
+    // Kỳ 1: trợ cấp 150 − an sinh 150 − lãi ODA 40
+    expect(pl(s, 'p1').cash).toBe(before - 40);
+    // Khoản ODA không tự đến hạn theo lượt
+    expect(s.loans).toHaveLength(1);
+  });
+
+  it('có thêm hạ tầng trong 2 kỳ: đạt cam kết, giữ khoản vay', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
+    own(s, 'p1', 5); // thêm 1 hạ tầng (Cảng Biển)
+    s = settle(s);
+    expect(s.loans[0]!.oda!.met).toBe(true);
+    s = settle(s);
+    s = settle(s);
+    expect(s.loans).toHaveLength(1);
+  });
+
+  it('quá 2 kỳ chưa thêm hạ tầng: ODA bị thu hồi, trả gốc ngay', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
+    s = settle(s);
+    expect(s.loans).toHaveLength(1);
+    s = settle(s);
+    expect(s.loans).toHaveLength(0);
+    expect(pl(s, 'p1').cash).toBe(1500 + 400 - 40 - (40 + 150) - 400);
+  });
+});

@@ -428,3 +428,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 | XH12 | Mô phỏng 500 ván Cổ điển / Freestyle bằng `SIM_GAMES=500` trên máy chủ dự án (Windows, 12 luồng) báo lỗi vitest "Timeout calling onTaskUpdate" do test đồng bộ chạy lâu; lỗi có cả trên `main` trước thay đổi này. `SIM_GAMES=200` chạy sạch. |
 | XH13 | Theo yêu cầu chủ dự án: **"Đổi Mới" đổi tên thành "Tự Chủ Tài Chính"** ở mọi chữ hiển thị, nhật ký, luật. Tên trong code giữ `reform` / `reformed` để không đổi giao thức và ván đã lưu. |
 - Sửa tên ô Cờ XHCN còn lẫn tên bàn cổ điển: bảng mua ô, đấu giá (bảng + thanh thu nhỏ + giữa bàn), giao dịch, nhận ô thế chấp, thẻ chọn ô, nút xây, thống kê cuối ván và mặt ô 3D (tên + biểu tượng, bỏ logo công ty) đều dùng `squareName` / `xhcnSquare`.
+
+## X-ODA — Vay vốn ODA thay vay ngân hàng (Cờ XHCN)
+- Hoàn tác thay đổi hệ số an sinh (giữ 150 × số kỳ).
+- Cờ XHCN: vay ngân hàng thành **Vay vốn ODA** (`Loan.oda`): không có hạn trả theo lượt, trả gốc lúc nào cũng được (`repay` = gốc); lãi 10% tiền gốc trừ ở mỗi kỳ quyết toán (dòng "Lãi vốn vay ODA" trong bảng quyết toán, `Settlement.odaInterest`). Khi vay ghi số hạ tầng đang có; trong 2 kỳ quyết toán phải có thêm ít nhất 1 hạ tầng (đạt → `odaCommitMet`), quá hạn chưa có → ODA bị thu hồi, nợ gốc ngân hàng ngay (`odaRecalled`, thiếu thì gom tiền). Hạn mức giữ như cũ. PROTOCOL_VERSION = 4.

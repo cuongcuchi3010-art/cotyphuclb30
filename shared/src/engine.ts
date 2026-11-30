@@ -54,6 +54,7 @@ import {
 } from './types.js';
 import {
   XHCN,
+  activeInfraCount,
   isBalanced,
   isProjectPos,
   isXhcn,
@@ -954,12 +955,30 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
     infraIncome: r.infraIncome,
     subsidy: r.subsidy,
     welfare: r.welfare,
+    odaInterest: r.odaInterest,
     balanced: r.balanced,
     reformed: r.reformed,
     net: r.net,
   });
   if (r.net >= 0) p.cash += r.net;
   else c.s.debts.push({ from: p.id, to: 'bank', amount: -r.net, reason: 'settlement' });
+  odaCommitments(c, p);
+}
+
+/** ODA: có thêm hạ tầng thì đạt cam kết; quá 2 kỳ mà chưa có thì ODA bị thu hồi, trả gốc ngay */
+function odaCommitments(c: Ctx, p: PlayerState): void {
+  const { s } = c;
+  const infra = activeInfraCount(s, p.id);
+  for (const l of s.loans.filter((x) => x.oda && x.borrower === p.id && !x.oda.met)) {
+    if (infra > l.oda!.infraBase) {
+      l.oda!.met = true;
+      c.ev.push({ t: 'odaCommitMet', playerId: p.id });
+    } else if ((p.settlements ?? 0) >= l.oda!.deadline) {
+      s.loans = s.loans.filter((x) => x !== l);
+      s.debts.push({ from: p.id, to: 'bank', amount: l.principal, reason: 'loan' });
+      c.ev.push({ t: 'odaRecalled', playerId: p.id, amount: l.principal });
+    }
+  }
 }
 
 function moveToForward(c: Ctx, p: PlayerState, to: number): void {
@@ -2167,7 +2186,7 @@ function nextTurn(c: Ctx): void {
   c.ev.push({ t: 'turnStart', playerId: cur.id, turn: s.turn });
   // Khoản vay đến hạn: tự động thu (thiếu thì vào pha Gom tiền)
   let due = false;
-  for (const l of s.loans.filter((x) => x.borrower === cur.id)) {
+  for (const l of s.loans.filter((x) => x.borrower === cur.id && !x.oda)) {
     l.turnsLeft--;
     if (l.turnsLeft <= 0) {
       s.loans = s.loans.filter((x) => x !== l);
@@ -2702,8 +2721,26 @@ function takeBankLoan(c: Ctx, p: PlayerState, amount: number): void {
   if (!Number.isInteger(amount) || amount < 10) fail('Số tiền vay tối thiểu 10 tr');
   const left = bankLoanMax(s) - bankLoanPrincipal(s, p.id);
   if (amount > left) fail(`Ngân hàng chỉ cho vay thêm tối đa ${left} tr`);
-  const repay = bankLoanRepay(amount);
   p.cash += amount;
+  if (isXhcn(s)) {
+    // Vốn vay ODA: trả gốc lúc nào cũng được, lãi tính ở mỗi kỳ quyết toán, kèm cam kết hạ tầng
+    s.loans.push({
+      id: `L${s.nextLoanId++}`,
+      lender: 'bank',
+      borrower: p.id,
+      principal: amount,
+      repay: amount,
+      turnsLeft: 0,
+      oda: {
+        infraBase: activeInfraCount(s, p.id),
+        deadline: (p.settlements ?? 0) + XHCN.odaCommitSettlements,
+        met: false,
+      },
+    });
+    c.ev.push({ t: 'loanTaken', lender: 'bank', borrower: p.id, amount, repay: amount, turns: 0 });
+    return;
+  }
+  const repay = bankLoanRepay(amount);
   s.loans.push({
     id: `L${s.nextLoanId++}`,
     lender: 'bank',

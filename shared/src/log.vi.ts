@@ -4,6 +4,7 @@ import { DECK_NAMES, cardById } from './data/cards.vi.js';
 import { XHCN_DECK_NAMES, xhcnSquare } from './data/board.xhcn.vi.js';
 import { formatMoney as formatTrieu, formatTy } from './format.js';
 import type { GameState } from './types.js';
+import { XHCN } from './xhcn/rules.js';
 
 const REASON: Record<string, string> = {
   rent: 'tiền thuê',
@@ -107,7 +108,7 @@ function describeEventRaw(
         ? `${name(ev.playerId)} ôm trọn Hũ tiền Cà Phê: ${formatMoney(ev.amount)}!`
         : `${name(ev.playerId)} nhận ${formatMoney(ev.amount)}`;
     case 'settlement':
-      return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}`;
+      return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}${ev.odaInterest ? ` (đã trừ lãi ODA ${formatMoney(ev.odaInterest)})` : ''}`;
     case 'reform':
       return `🚀 ${name(ev.playerId)} chuyển sang Tự Chủ Tài Chính (${formatMoney(ev.cost)}): thu nhập dự án ×1,6, không còn trợ cấp`;
     case 'card':
@@ -260,7 +261,13 @@ function describeEventRaw(
           ? null
           : 'Một đề nghị giao dịch đã bị huỷ';
     case 'loanTaken':
+      if (xhcn && ev.lender === 'bank')
+        return `🌐 ${name(ev.borrower)} vay vốn ODA ${formatMoney(ev.amount)}: lãi ${XHCN.odaRatePct}% mỗi kỳ quyết toán, cam kết thêm ít nhất 1 hạ tầng trong ${XHCN.odaCommitSettlements} kỳ`;
       return `${name(ev.borrower)} vay ${name(ev.lender)} ${formatMoney(ev.amount)}, trả ${formatMoney(ev.repay)} trong ${ev.turns} lượt`;
+    case 'odaCommitMet':
+      return `🌐 ${name(ev.playerId)} đã thêm hạ tầng: đạt cam kết ODA`;
+    case 'odaRecalled':
+      return `🌐 ${name(ev.playerId)} không đạt cam kết hạ tầng: ODA bị thu hồi, phải trả ngay ${formatMoney(ev.amount)}`;
     case 'loanRepaid':
       return `${name(ev.borrower)} trả hết nợ ${formatMoney(ev.amount)} cho ${name(ev.lender)}`;
     case 'loanDue':

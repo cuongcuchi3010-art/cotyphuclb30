@@ -331,7 +331,13 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         <b>5. Thiếu tiền</b>
         <p className="mt-1">
           Hạ cấp dự án (nhận 50% giá nâng cấp) hoặc thế chấp (nhận 50% giá). Vẫn thiếu thì tỉnh sụp
-          đổ, dự án về trống. Vay ngân hàng, vay tỉnh bạn, giao dịch dự án dùng như chế độ khác.
+          đổ, dự án về trống. Vay tỉnh bạn, giao dịch dự án dùng như chế độ khác.
+        </p>
+        <p className="mt-1">
+          <b>Vay vốn ODA</b> (thay vay ngân hàng): không có hạn trả, trả gốc lúc nào cũng được; lãi{' '}
+          {XHCN.odaRatePct}% tiền gốc trừ ở mỗi kỳ quyết toán. Khi vay, tỉnh cam kết có thêm ít nhất
+          1 hạ tầng trong {XHCN.odaCommitSettlements} kỳ quyết toán; không đạt thì ODA bị thu hồi,
+          phải trả gốc ngay.
         </p>
       </div>
       <div className={box}>
@@ -408,6 +414,7 @@ export function SettlementNotices() {
                     {e.infraIncome > 0 && <Row label="Thu nhập hạ tầng" v={e.infraIncome} />}
                     {e.subsidy > 0 && <Row label="Trợ cấp Trung ương" v={e.subsidy} />}
                     <Row label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k})`} v={-e.welfare} />
+                    {!!e.odaInterest && <Row label="Lãi vốn vay ODA" v={-e.odaInterest} />}
                   </tbody>
                 </table>
               )}

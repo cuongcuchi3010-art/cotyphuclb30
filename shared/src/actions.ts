@@ -147,10 +147,15 @@ export type GameEvent =
       infraIncome: number;
       subsidy: number;
       welfare: number;
+      /** Lãi vốn vay ODA */
+      odaInterest?: number;
       balanced: boolean;
       reformed: boolean;
       net: number;
     }
+  /** Cờ XHCN: cam kết ODA đạt (có thêm hạ tầng) / bị thu hồi (quá hạn) */
+  | { t: 'odaCommitMet'; playerId: PlayerId }
+  | { t: 'odaRecalled'; playerId: PlayerId; amount: number }
   /** Cờ XHCN: Tự Chủ Tài Chính */
   | { t: 'reform'; playerId: PlayerId; cost: number }
   | { t: 'card'; playerId: PlayerId; deck: DeckId; cardId: string }
