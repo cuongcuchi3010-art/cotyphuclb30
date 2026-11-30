@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { formatMoney, type GameEvent } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
-import { centerPct, cx, squareName, useGame } from '../lib';
+import { centerPct, cx, squareName, useGame, useHideTimer } from '../lib';
 
 /** Kết quả lần tung vừa rồi: tổng điểm và ô sẽ tới */
 interface RollInfo {
@@ -33,12 +33,13 @@ function rollInfo(list: GameEvent[], key: number): RollInfo | null {
 export function useRollInfo(ms: number): RollInfo | null {
   const events = useStore((s) => s.events);
   const [info, setInfo] = useState<RollInfo | null>(null);
+  const hideLater = useHideTimer();
   useEffect(() => {
     const r = rollInfo(events.list, events.id);
-    if (!r) return undefined;
+    if (!r) return;
     setInfo(r);
-    const t = setTimeout(() => setInfo(null), ms);
-    return () => clearTimeout(t);
+    hideLater(() => setInfo(null), ms);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events.id, events.list, ms]);
   return info;
 }

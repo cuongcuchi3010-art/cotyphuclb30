@@ -11,7 +11,17 @@ import {
 } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
-import { cx, fmtClock, nameOf, playerColor, photoOf, squareName, useGame, useNow } from '../lib';
+import {
+  cx,
+  fmtClock,
+  nameOf,
+  playerColor,
+  photoOf,
+  squareName,
+  useGame,
+  useNow,
+  useHideTimer,
+} from '../lib';
 import { Btn, Modal } from './ui';
 import { Avatar } from './Avatar';
 import { Die } from './CenterInfo';
@@ -251,14 +261,14 @@ export function CasinoResult() {
   const events = useStore((s) => s.events);
   const me = useStore((s) => s.me);
   const [res, setRes] = useState<{ ev: ResultEv; key: number } | null>(null);
+  const hideLater = useHideTimer();
   useEffect(() => {
     const ev = events.list.find((e): e is ResultEv => e.t === 'casinoResult');
     if (ev) {
       setRes({ ev, key: events.id });
-      const t = setTimeout(() => setRes(null), 7000);
-      return () => clearTimeout(t);
+      hideLater(() => setRes(null), 7000);
     }
-    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events.id, events.list]);
   if (!room || !game) return null;
   const ev = res?.ev;

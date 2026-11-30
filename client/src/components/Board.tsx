@@ -36,6 +36,7 @@ import {
   tileIconUrl,
   isXhcnGame,
   xhcnBandColor,
+  useHideTimer,
 } from '../lib';
 import { BrandLogo } from './BrandLogo';
 import { Avatar } from './Avatar';
@@ -708,15 +709,15 @@ export function CardReveal() {
     who: string;
     key: number;
   } | null>(null);
+  const hideLater = useHideTimer();
 
   useEffect(() => {
     const ev = events.list.find((e) => e.t === 'card');
     if (ev && ev.t === 'card') {
       setCard({ id: ev.cardId, deck: ev.deck, who: ev.playerId, key: events.id });
-      const t = setTimeout(() => setCard(null), 5000);
-      return () => clearTimeout(t);
+      hideLater(() => setCard(null), 5000);
     }
-    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events.id, events.list]);
 
   return (

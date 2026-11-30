@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CASINO_NAMES, formatMoney, type GameEvent } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
-import { cx, nameOf, playerColor, photoOf, useGame, useNow } from '../lib';
+import { cx, nameOf, playerColor, photoOf, useGame, useNow, useHideTimer } from '../lib';
 import { Btn, Modal } from './ui';
 import { Avatar } from './Avatar';
 
@@ -189,12 +189,13 @@ export function QuizResult() {
   const { room } = useGame();
   const events = useStore((s) => s.events);
   const [res, setRes] = useState<QuizResultEv | null>(null);
+  const hideLater = useHideTimer();
   useEffect(() => {
     const ev = events.list.find((e): e is QuizResultEv => e.t === 'quizResult');
-    if (!ev) return undefined;
+    if (!ev) return;
     setRes(ev);
-    const t = setTimeout(() => setRes(null), 6000);
-    return () => clearTimeout(t);
+    hideLater(() => setRes(null), 6000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events.id, events.list]);
   if (!room || !res) return null;
   return (

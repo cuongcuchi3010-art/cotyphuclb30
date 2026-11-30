@@ -1,6 +1,6 @@
 /** Giao diện riêng của chế độ Cờ XHCN (rules.mode = 'xhcn') */
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   INFRA_COLOR,
   SECTORS,
@@ -371,17 +371,22 @@ export function SettlementNotices() {
   const { room, game, me } = useGame();
   const events = useStore((s) => s.events);
   const [shown, setShown] = useState<(SettlementEv & { id: number })[]>([]);
+  // Hẹn giờ tự đóng giữ trong ref: sự kiện mới tới (lượt người khác) không được huỷ hẹn giờ cũ
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const meRef = useRef(me);
+  meRef.current = me;
+  const dismiss = (id: number) => setShown((s) => s.filter((x) => x.id !== id));
   useEffect(() => {
     const list = events.list.filter((e): e is SettlementEv => e.t === 'settlement');
     if (!list.length) return;
     const items = list.map((e, i) => ({ ...e, id: events.id * 10 + i }));
-    setShown((s) => [...s, ...items].slice(-3));
-    const t = setTimeout(
-      () => setShown((s) => s.filter((x) => !items.some((y) => y.id === x.id))),
-      items.some((e) => e.playerId === me) ? 7000 : 3500,
-    );
-    return () => clearTimeout(t);
-  }, [events, me]);
+    setShown((s) => [...s.filter((x) => !items.some((y) => y.id === x.id)), ...items].slice(-3));
+    for (const it of items)
+      timers.current.push(
+        setTimeout(() => dismiss(it.id), it.playerId === meRef.current ? 7000 : 3500),
+      );
+  }, [events.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   if (!room || !game || game.rules.mode !== 'xhcn') return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-16 z-[64] flex flex-col items-center gap-2 px-3">
@@ -400,9 +405,19 @@ export function SettlementNotices() {
               className="w-full max-w-sm rounded-2xl border-2 bg-white/95 px-3 py-2 text-sm shadow-card backdrop-blur dark:bg-[#211d16]/95"
               style={{ borderColor: e.net >= 0 ? '#0E9F8E' : '#C8102E' }}
             >
-              <div className="font-bold">
-                🏛️ {mine ? 'Bạn' : nameOf(room, e.playerId)} quyết toán kỳ {e.k}:{' '}
-                <span className={e.net >= 0 ? 'text-ngoc-700' : 'text-son'}>{signed(e.net)}</span>
+              <div className="flex items-start gap-2 font-bold">
+                <span className="min-w-0 flex-1">
+                  🏛️ {mine ? 'Bạn' : nameOf(room, e.playerId)} quyết toán kỳ {e.k}:{' '}
+                  <span className={e.net >= 0 ? 'text-ngoc-700' : 'text-son'}>{signed(e.net)}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Đóng"
+                  onClick={() => dismiss(e.id)}
+                  className="pointer-events-auto -mr-1 shrink-0 px-1 text-gray-400 hover:text-gray-700"
+                >
+                  ✕
+                </button>
               </div>
               {mine && (
                 <table className="mt-1 w-full text-xs">

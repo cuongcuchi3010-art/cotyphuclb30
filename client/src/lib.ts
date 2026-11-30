@@ -270,3 +270,21 @@ export function cardText(game: GameState | null | undefined, card: Card): string
     return mult === 1 ? m : fmt(Math.round(v * mult));
   });
 }
+
+/**
+ * Hẹn giờ ẩn một thông báo. Hẹn giờ mới thay hẹn giờ cũ; KHÔNG bị huỷ khi có sự kiện ván khác tới
+ * (lỗi cũ: cleanup của useEffect huỷ hẹn giờ → thông báo không bao giờ tự đóng). Huỷ khi rời trang.
+ */
+export function useHideTimer(): (fn: () => void, ms: number) => void {
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (t.current) clearTimeout(t.current);
+    },
+    [],
+  );
+  return (fn, ms) => {
+    if (t.current) clearTimeout(t.current);
+    t.current = setTimeout(fn, ms);
+  };
+}
