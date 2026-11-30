@@ -72,7 +72,7 @@ function BuyPrompt() {
       <div className="text-center">
         <div className="mx-auto mb-3 h-2 w-20 rounded-full" style={{ background: color }} />
         <div className="text-sm text-gray-500">{S.game.offerTitle}</div>
-        <div className="text-2xl font-bold">{sq.name}</div>
+        <div className="text-2xl font-bold">{squareName(game, pos)}</div>
         <div className="my-2 text-3xl font-extrabold text-son dark:text-nghe">
           {formatMoney(sq.price)}
         </div>
@@ -126,7 +126,6 @@ function AuctionPrompt() {
   const canBid = !!meP && !meP.bankrupt && a.bidders.includes(meP.id);
   const leading = a.highBidder === me;
   const left = room.deadline ? room.deadline - now : 0;
-  const sq = square(a.pos);
   const bid = (amount: number) => act({ type: 'bid', amount });
   const base = Math.max(a.highBid, 0);
 
@@ -137,7 +136,8 @@ function AuctionPrompt() {
         onClick={() => setMini(false)}
         className="fixed left-1/2 top-2 z-40 -translate-x-1/2 rounded-full bg-nghe px-4 py-2 font-semibold text-son-700 shadow-card"
       >
-        🔨 {sq.name}: {a.highBid ? formatMoney(a.highBid) : '—'} · {fmtClock(left)}
+        🔨 {squareName(game, a.pos, true)}: {a.highBid ? formatMoney(a.highBid) : '—'} ·{' '}
+        {fmtClock(left)}
       </button>
     );
   }
@@ -147,7 +147,7 @@ function AuctionPrompt() {
         <div className="text-sm font-bold uppercase tracking-wider text-son">
           🔨 {S.auction.title}
         </div>
-        <div className="text-2xl font-bold">{sq.name}</div>
+        <div className="text-2xl font-bold">{squareName(game, a.pos)}</div>
         <div className="text-sm text-gray-500">
           Giá niêm yết {formatMoney(ownable(a.pos).price)}
         </div>
@@ -282,10 +282,10 @@ function RaiseFundsBanner() {
 }
 
 export function SideView({ side, owner }: { side: TradeSide; owner: string }) {
-  const { room } = useGame();
+  const { room, game } = useGame();
   const items: string[] = [];
   if (side.cash) items.push(formatMoney(side.cash));
-  for (const p of side.properties) items.push(square(p).name);
+  for (const p of side.properties) items.push(squareName(game, p));
   if (side.jailCards) items.push(`${side.jailCards} Thẻ Bảo Lãnh`);
   return (
     <div>
@@ -384,7 +384,7 @@ function MortgageChoice() {
     <Modal open>
       <div className="text-center">
         <div className="text-sm text-gray-500">{S.assets.received}</div>
-        <div className="my-2 text-xl font-bold">{square(ch.pos).name}</div>
+        <div className="my-2 text-xl font-bold">{squareName(game, ch.pos)}</div>
         <div className="grid grid-cols-2 gap-2">
           <Btn big onClick={() => act({ type: 'mortgageChoice', pos: ch.pos, redeem: true })}>
             {S.assets.redeemNow(formatMoney(mortgageValue(ch.pos)))}
@@ -564,8 +564,8 @@ function CardChoicePrompt() {
       >
         <span className="h-7 w-1.5 shrink-0 rounded" style={{ background: color }} />
         <span className="min-w-0 flex-1 truncate font-semibold">
-          {sq.kind === 'street' ? `${sq.icon ?? ''} ` : ''}
-          {sq.name}
+          {game.rules.mode !== 'xhcn' && sq.kind === 'street' ? `${sq.icon ?? ''} ` : ''}
+          {squareName(game, pos)}
         </span>
         <span className="shrink-0 text-xs text-gray-500">{right}</span>
       </button>

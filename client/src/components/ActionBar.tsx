@@ -13,7 +13,7 @@ import { BuildPicker } from './BuildPicker';
 import { ReformButton, UpgradeHereButton } from './Xhcn';
 import { Avatar } from './Avatar';
 import { useStore } from '../store';
-import { cx, nameOf, photoOf, playerColor, useGame } from '../lib';
+import { cx, nameOf, photoOf, playerColor, squareName, useGame } from '../lib';
 import { Btn } from './ui';
 import { useState } from 'react';
 
@@ -182,11 +182,12 @@ export function ActionBar() {
 /** Nút "Xây tại đây…" mở hộp chọn số nhà */
 function BuildHereButton({ pos, className }: { pos: number; className: string }) {
   const [open, setOpen] = useState(false);
+  const { game } = useGame();
   return (
     <>
       <Btn className={className} variant="gold" onClick={() => setOpen(true)}>
         {S.game.buildHere(
-          square(pos).short ?? square(pos).name,
+          squareName(game, pos, true),
           formatMoney((square(pos) as { houseCost: number }).houseCost),
         )}
       </Btn>

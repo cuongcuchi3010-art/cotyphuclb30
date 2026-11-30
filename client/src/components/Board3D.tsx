@@ -16,6 +16,7 @@ import {
   type GameState,
   type Square,
   type TokenId,
+  xhcnSquare,
 } from '@cotyphu/shared';
 import { useStore } from '../store';
 import {
@@ -24,6 +25,7 @@ import {
   cx,
   fmtClock,
   playerColor,
+  isXhcnGame,
   sideOf,
   squareName,
   tileIconUrl,
@@ -135,6 +137,12 @@ function tileLook(
     name = 'Lễ Hội';
     icon = '🎉';
   }
+  // Cờ XHCN: tên + biểu tượng ô theo bàn XHCN
+  if (isXhcnGame(game)) {
+    const x = xhcnSquare(i);
+    name = x.short ?? x.name;
+    icon = x.icon ?? icon;
+  }
   const price = 'price' in sq ? sq.price : null;
   let bottom = '';
   if (sq.kind === 'tax')
@@ -160,7 +168,7 @@ function tileLook(
     icon,
     iconUrl: tileIconUrl(game, i),
     brand:
-      !ck && (sq.kind === 'transport' || sq.kind === 'utility')
+      !ck && !isXhcnGame(game) && (sq.kind === 'transport' || sq.kind === 'utility')
         ? {
             logo: sq.logo && BRAND_PNG.has(sq.logo) ? `/logos/${sq.logo}.png` : null,
             text: (sq.short ?? sq.name)

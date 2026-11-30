@@ -427,3 +427,4 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 | XH11 | `PROTOCOL_VERSION` 2 → 3 (chế độ và hành động mới), theo W11. |
 | XH12 | Mô phỏng 500 ván Cổ điển / Freestyle bằng `SIM_GAMES=500` trên máy chủ dự án (Windows, 12 luồng) báo lỗi vitest "Timeout calling onTaskUpdate" do test đồng bộ chạy lâu; lỗi có cả trên `main` trước thay đổi này. `SIM_GAMES=200` chạy sạch. |
 | XH13 | Theo yêu cầu chủ dự án: **"Đổi Mới" đổi tên thành "Tự Chủ Tài Chính"** ở mọi chữ hiển thị, nhật ký, luật. Tên trong code giữ `reform` / `reformed` để không đổi giao thức và ván đã lưu. |
+- Sửa tên ô Cờ XHCN còn lẫn tên bàn cổ điển: bảng mua ô, đấu giá (bảng + thanh thu nhỏ + giữa bàn), giao dịch, nhận ô thế chấp, thẻ chọn ô, nút xây, thống kê cuối ván và mặt ô 3D (tên + biểu tượng, bỏ logo công ty) đều dùng `squareName` / `xhcnSquare`.

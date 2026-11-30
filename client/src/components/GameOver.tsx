@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { formatMoney, netWorth, ranking, square } from '@cotyphu/shared';
+import { formatMoney, netWorth, ranking } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
-import { playerColor, useGame, photoOf } from '../lib';
+import { playerColor, useGame, photoOf, squareName } from '../lib';
 import { TokenIcon } from './TokenIcon';
 import { Avatar } from './Avatar';
 import { Btn } from './ui';
@@ -71,7 +71,7 @@ export function GameOver() {
         <div className="mt-4 rounded-xl bg-black/5 p-3 text-sm dark:bg-white/10">
           <div className="mb-1 font-bold">{S.over.stats}</div>
           <div>
-            📍 {S.over.mostLanded}: <b>{square(most).name}</b> ({game.landings[most]} lần)
+            📍 {S.over.mostLanded}: <b>{squareName(game, most)}</b> ({game.landings[most]} lần)
           </div>
           {topRent && (
             <div>

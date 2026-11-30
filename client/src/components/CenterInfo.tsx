@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
-import { XHCN, formatMoney, frozenLeft, jackpotOn, square } from '@cotyphu/shared';
+import { XHCN, formatMoney, frozenLeft, jackpotOn } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
-import { cx, fmtClock, nameOf, playerColor, useGame, useNow, photoOf } from '../lib';
+import { cx, fmtClock, nameOf, playerColor, useGame, useNow, photoOf, squareName } from '../lib';
 import { ActionBar } from './ActionBar';
 import { Avatar } from './Avatar';
 
@@ -69,7 +69,7 @@ export function CenterInfo() {
                 {ph.kind === 'drawOrder'
                   ? S.draw.spectate
                   : ph.kind === 'auction'
-                    ? `${S.auction.title}: ${square(game.auction!.pos).short ?? square(game.auction!.pos).name}`
+                    ? `${S.auction.title}: ${squareName(game, game.auction!.pos, true)}`
                     : ph.kind === 'raiseFunds'
                       ? S.raise.other(nameOf(room, ph.debtor))
                       : S.game.turnOf(cur.name)}
