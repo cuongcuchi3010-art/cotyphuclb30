@@ -6,7 +6,6 @@ import {
   SECTORS,
   SECTOR_INFO,
   XHCN,
-  welfareFactor,
   formatMoney,
   mortgageValue,
   ownable,
@@ -306,10 +305,8 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           <li>+ Thu nhập hạ tầng.</li>
           <li>+ Trợ cấp Trung ương {formatMoney(XHCN.subsidy)} (nếu chưa Tự Chủ Tài Chính).</li>
           <li>
-            − Chi an sinh = {XHCN.welfare} × hệ số kỳ (1; 1,5; 2; 2,5…): kỳ 1 trả{' '}
-            {formatMoney(XHCN.welfare)}, kỳ 2 trả {formatMoney(XHCN.welfare * welfareFactor(2))}, kỳ
-            3 trả {formatMoney(XHCN.welfare * welfareFactor(3))}… Càng về sau càng nặng, nên phải
-            đầu tư sớm.
+            − Chi an sinh = {XHCN.welfare} × số kỳ: kỳ 1 trả {formatMoney(XHCN.welfare)}, kỳ 2 trả{' '}
+            {formatMoney(XHCN.welfare * 2)}… Càng về sau càng nặng, nên phải đầu tư sớm.
           </li>
         </ul>
         <p className="mt-1">Âm thì phải trả cho ngân hàng; thiếu tiền thì gom tiền như thường.</p>
@@ -410,10 +407,7 @@ export function SettlementNotices() {
                     />
                     {e.infraIncome > 0 && <Row label="Thu nhập hạ tầng" v={e.infraIncome} />}
                     {e.subsidy > 0 && <Row label="Trợ cấp Trung ương" v={e.subsidy} />}
-                    <Row
-                      label={`Chi an sinh (${XHCN.welfare} × ${String(welfareFactor(e.k)).replace('.', ',')}, kỳ ${e.k})`}
-                      v={-e.welfare}
-                    />
+                    <Row label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k})`} v={-e.welfare} />
                   </tbody>
                 </table>
               )}

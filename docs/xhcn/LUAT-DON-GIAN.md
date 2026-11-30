@@ -14,7 +14,7 @@ Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
      × 1,5 nếu đủ 3 ngành × 1,6 nếu đã Tự Chủ Tài Chính.
    - \+ 40 × số hạ tầng (không thế chấp).
    - \+ trợ cấp Trung ương 150 (chỉ khi chưa Tự Chủ Tài Chính).
-   - − chi an sinh 150 × hệ số kỳ: 1; 1,5; 2; 2,5… (kỳ 1 ×1, mỗi kỳ sau +0,5).
+   - − chi an sinh 150 × k.
    - Dương thì cộng tiền. Âm thì thành khoản nợ ngân hàng (lý do `settlement`), thiếu thì vào Gom tiền.
 4. **Đủ 3 ngành**: có ít nhất 1 dự án không thế chấp ở mỗi ngành.
 5. **Tự Chủ Tài Chính**: hành động `reform` trong lượt mình, trước khi tung (pha `awaitRoll`). Tốn 200 tỷ, một lần, không quay lại.

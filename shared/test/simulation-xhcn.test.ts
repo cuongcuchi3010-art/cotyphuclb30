@@ -24,8 +24,7 @@ describe('Cờ XHCN: mô phỏng', () => {
       `XHCN bot: 4 tỉnh ${m4} vòng (tỉnh đầu sụp ở vòng ${median(four.firstOut)}), 2 tỉnh ${median(two.rounds)}, 6 tỉnh ${median(six.rounds)}; tỉnh Tự Chủ Tài Chính thắng ${four.reformWins}/${four.wins}`,
     );
     expect(four.wins).toBe(games);
-    // An sinh tăng 0,5 mỗi kỳ (1; 1,5; 2…): ván dài hơn nhiều (bot ~260 vòng), thường kết thúc bằng giới hạn thời gian
     expect(m4).toBeGreaterThan(25);
-    expect(m4).toBeLessThan(400);
+    expect(m4).toBeLessThan(55);
   }, 300_000);
 });
