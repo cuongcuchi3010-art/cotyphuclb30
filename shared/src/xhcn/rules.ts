@@ -27,7 +27,7 @@ export const XHCN = {
   /** Vốn vay ODA: lãi mỗi kỳ quyết toán (% tiền gốc) */
   odaRatePct: 10,
   /** ODA: số kỳ quyết toán để có thêm ít nhất 1 hạ tầng */
-  odaCommitSettlements: 2,
+  odaCommitSettlements: 3,
   /** Đủ 3 ngành: thu nhập dự án × */
   balancedMult: 1.5,
   reformCost: 200,

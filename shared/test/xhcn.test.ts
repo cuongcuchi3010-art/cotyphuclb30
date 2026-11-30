@@ -325,7 +325,7 @@ describe('Cờ XHCN: vốn vay ODA', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
     const l = s.loans[0]!;
-    expect(l.oda).toEqual({ infraBase: 0, deadline: 2, met: false });
+    expect(l.oda).toEqual({ infraBase: 0, deadline: 3, met: false });
     expect(l.repay).toBe(400);
     expect(settlementFor(s, pl(s, 'p1'), 1).odaInterest).toBe(40);
     const before = pl(s, 'p1').cash;
@@ -336,7 +336,7 @@ describe('Cờ XHCN: vốn vay ODA', () => {
     expect(s.loans).toHaveLength(1);
   });
 
-  it('có thêm hạ tầng trong 2 kỳ: đạt cam kết, giữ khoản vay', () => {
+  it('có thêm hạ tầng trong 3 kỳ: đạt cam kết, giữ khoản vay', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
     own(s, 'p1', 5); // thêm 1 hạ tầng (Cảng Biển)
@@ -347,13 +347,15 @@ describe('Cờ XHCN: vốn vay ODA', () => {
     expect(s.loans).toHaveLength(1);
   });
 
-  it('quá 2 kỳ chưa thêm hạ tầng: ODA bị thu hồi, trả gốc ngay', () => {
+  it('quá 3 kỳ chưa thêm hạ tầng: ODA bị thu hồi, trả gốc ngay', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
+    s = settle(s);
     s = settle(s);
     expect(s.loans).toHaveLength(1);
     s = settle(s);
     expect(s.loans).toHaveLength(0);
-    expect(pl(s, 'p1').cash).toBe(1500 + 400 - 40 - (40 + 150) - 400);
+    // Kỳ 1: −40 · kỳ 2: −150 − 40 · kỳ 3: −300 − 40 · thu hồi −400
+    expect(pl(s, 'p1').cash).toBe(1500 + 400 - 40 - 190 - 340 - 400);
   });
 });
