@@ -6,6 +6,7 @@ import {
   SECTORS,
   SECTOR_INFO,
   XHCN,
+  TAX_NAMES,
   sellValue,
   formatMoney,
   mortgageValue,
@@ -28,6 +29,7 @@ import { cx, nameOf, useGame } from '../lib';
 import { Btn, Modal } from './ui';
 
 const signed = (n: number) => `${n >= 0 ? '+' : ''}${formatMoney(n)}`;
+const comma = (v: number) => String(v).replace('.', ',');
 
 /** Dòng phụ trên thẻ người chơi: số dự án mỗi ngành, Tự Chủ Tài Chính, dự báo kỳ quyết toán tới */
 export function XhcnPlayerLine({ game, p }: { game: GameState; p: PlayerState }) {
@@ -53,12 +55,77 @@ export function XhcnPlayerLine({ game, p }: { game: GameState; p: PlayerState })
         </span>
       )}
       {p.reformed && <span title="Đã Tự Chủ Tài Chính">🚀</span>}
+      {(p.tax ?? 'mid') !== 'mid' && (
+        <span
+          className={cx(
+            'rounded px-1 py-0.5 font-bold',
+            p.tax === 'high'
+              ? 'bg-son/15 text-son'
+              : 'bg-ngoc-700/15 text-ngoc-700 dark:text-ngoc-100',
+          )}
+          title="Mức thuế đang áp dụng"
+        >
+          🧾 {TAX_NAMES[p.tax!]}
+          {p.tax === 'high' && (p.taxHighStreak ?? 0) >= 1 ? ' · bất bình' : ''}
+        </span>
+      )}
       <span
         className={cx('font-semibold', next.net >= 0 ? 'text-ngoc-700' : 'text-son')}
         title={`Dự báo kỳ quyết toán ${next.k}`}
       >
         Kỳ {next.k}: {signed(next.net)}
       </span>
+    </div>
+  );
+}
+
+/** Chọn mức thuế của tỉnh (có hiệu lực từ kỳ quyết toán tới) */
+export function TaxControl() {
+  const { game, me } = useGame();
+  const act = useStore((s) => s.act);
+  if (!game || !me || game.rules.mode !== 'xhcn') return null;
+  const p = game.players.find((x) => x.id === me);
+  if (!p || p.bankrupt) return null;
+  const now = p.tax ?? 'mid';
+  const next = p.taxNext ?? now;
+  const myTurn = game.players[game.current]?.id === me;
+  const pct = (v: number) => `${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
+  return (
+    <div className="mb-2 rounded-2xl bg-white/70 p-2.5 text-sm dark:bg-white/5">
+      <div className="flex items-center justify-between gap-2">
+        <b>🧾 Mức thuế của tỉnh</b>
+        <span className="text-xs text-gray-500">
+          Đang áp dụng: <b>{TAX_NAMES[now]}</b>
+        </span>
+      </div>
+      <div className="mt-1.5 grid grid-cols-3 gap-1" role="group" aria-label="Mức thuế kỳ sau">
+        {(['low', 'mid', 'high'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            disabled={!myTurn}
+            onClick={() => act({ type: 'setTax', level: t })}
+            className={cx(
+              'rounded-xl border px-2 py-1.5 text-xs font-bold transition disabled:opacity-50',
+              next === t
+                ? 'border-son bg-son text-white'
+                : 'border-black/10 bg-white/70 dark:border-white/15 dark:bg-white/5',
+            )}
+          >
+            {TAX_NAMES[t]}
+            {t !== 'mid' && (
+              <span className="mt-0.5 block text-[10px] font-normal opacity-90">
+                thu {pct(XHCN.tax[t].income)} · an sinh {pct(XHCN.tax[t].welfare)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 text-[11px] text-gray-500">
+        Chọn trong lượt của bạn, có hiệu lực từ kỳ quyết toán tới. Thuế cũng nhân phí khách ghé thăm
+        và giá nâng cấp. Giữ thuế Cao từ kỳ thứ 2 liên tiếp: dân bất bình, an sinh{' '}
+        {pct(XHCN.taxUnrestWelfare)}.
+      </div>
     </div>
   );
 }
@@ -343,6 +410,15 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         </p>
       </div>
       <div className={box}>
+        <b>Mức thuế</b>
+        <p className="mt-1">
+          Mỗi tỉnh chọn thuế Thấp / Vừa / Cao trong lượt của mình (tab Tài sản); mức mới có hiệu lực
+          từ kỳ quyết toán tới. Thuế Thấp: thu nhập dự án và phí ghé thăm ×0,8, an sinh ×0,85, nâng
+          cấp rẻ hơn 20%. Thuế Cao: thu nhập ×1,25, phí ghé thăm ×1,2 nhưng an sinh ×1,2 và nâng cấp
+          đắt hơn 20%; giữ thuế Cao từ kỳ thứ 2 liên tiếp thì dân bất bình, an sinh ×1,35.
+        </p>
+      </div>
+      <div className={box}>
         <b>5. Thiếu tiền</b>
         <p className="mt-1">
           Hạ cấp dự án (nhận 50% giá nâng cấp), thế chấp (nhận 50% giá) hoặc bán lại ô cho Trung
@@ -439,13 +515,13 @@ export function SettlementNotices() {
                 <table className="mt-1 w-full text-xs">
                   <tbody>
                     <Row
-                      label={`Thu nhập dự án${e.balanced ? ' (đủ 3 ngành ×1,5)' : miss.length ? ` (thiếu ${miss.join(', ')})` : ''}${e.reformed ? ' ×1,6' : ''}`}
+                      label={`Thu nhập dự án${e.balanced ? ' (đủ 3 ngành ×1,5)' : miss.length ? ` (thiếu ${miss.join(', ')})` : ''}${e.reformed ? ' ×1,6' : ''}${e.tax && e.tax !== 'mid' ? ` · thuế ${TAX_NAMES[e.tax]} ×${comma(XHCN.tax[e.tax].income)}` : ''}`}
                       v={e.projectIncome}
                     />
                     {e.infraIncome > 0 && <Row label="Thu nhập hạ tầng" v={e.infraIncome} />}
                     {e.subsidy > 0 && <Row label="Trợ cấp Trung ương" v={e.subsidy} />}
                     <Row
-                      label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k}${e.welfareFactor !== undefined ? ` × hệ số ${String(e.welfareFactor).replace('.', ',')}` : ''})`}
+                      label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k}${e.welfareFactor !== undefined ? ` × hệ số ${comma(e.welfareFactor)}` : ''}${e.unrest ? ` × ${comma(XHCN.taxUnrestWelfare)} dân bất bình` : e.tax && e.tax !== 'mid' ? ` × ${comma(XHCN.tax[e.tax].welfare)} thuế ${TAX_NAMES[e.tax]}` : ''})`}
                       v={-e.welfare}
                     />
                     {!!e.odaInterest && <Row label="Lãi vốn vay ODA" v={-e.odaInterest} />}

@@ -30,6 +30,7 @@ import { cx, nameOf, playerColor, useGame, photoOf, xhcnBandColor } from '../lib
 import { Avatar } from './Avatar';
 import { LoanActions, SideView, TradeActions } from './Prompts';
 import { Btn } from './ui';
+import { TaxControl } from './Xhcn';
 
 export function TabBar() {
   const tab = useStore((s) => s.tab);
@@ -74,7 +75,13 @@ function Badge({ n }: { n: number }) {
 
 export function TabContent() {
   const tab = useStore((s) => s.tab);
-  if (tab === 'assets') return <AssetsTab />;
+  if (tab === 'assets')
+    return (
+      <>
+        <TaxControl />
+        <AssetsTab />
+      </>
+    );
   if (tab === 'trade') return <TradeTab />;
   if (tab === 'loan') return <LoanTab />;
   return <ChatTab />;

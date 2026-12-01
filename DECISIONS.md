@@ -440,3 +440,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Chi an sinh = 150 × số kỳ × hệ số (`welfareFactor`): quy mô = 1 + 3% × số dự án + 2% × tổng cấp nâng cấp; cân đối = ×0,6 nếu 3 ngành bằng nhau (≥ 1 dự án), lệch thì × (1 + 8% × (ngành nhiều nhất − ít nhất)). Bảng quyết toán ghi hệ số. Bot không mua dự án làm lệch ngành quá 1. Mô phỏng bot 4 tỉnh ~34 vòng (cũ ~38).
 - Bán lại ô cho Trung Ương (`sellProject`): nhận 50% giá ô + 50% tiền đã nâng cấp (ô thế chấp nhận 0), ô về trống; nút trên thẻ ô, dùng được trong lượt hoặc khi gom tiền.
 - Chủ nợ "bank" ở Cờ Chủ tịch hiện là "Trung Ương" (giao diện + nhật ký). PROTOCOL_VERSION = 5.
+
+## X-Thuế — Mức thuế của tỉnh (chỉ Cờ Chủ tịch)
+- Mỗi tỉnh chọn thuế Thấp / Vừa / Cao (`setTax`, trong lượt mình; lưu `taxNext`, có hiệu lực từ lần quyết toán tới để không lách luật). Hệ số (`XHCN.tax`): Thấp — thu nhập dự án ×0,8, phí ghé thăm ×0,8, an sinh ×0,85, giá nâng cấp ×0,8; Vừa ×1; Cao — thu nhập ×1,25, phí ×1,2, an sinh ×1,2, nâng cấp ×1,2. Giữ thuế Cao từ kỳ thứ 2 liên tiếp (`taxHighStreak` ≥ 1): an sinh ×1,35 ("dân bất bình").
+- Giao diện: ô chọn thuế đầu tab Tài sản, nhãn thuế trên thẻ người chơi, dòng thuế trong bảng quyết toán, mục "Mức thuế" trong luật. Bot: thiếu tiền (< 300) thuế Cao (không quá 1 kỳ liền), < 6 dự án thuế Thấp, còn lại Vừa.
