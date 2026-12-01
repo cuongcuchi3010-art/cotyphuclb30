@@ -62,7 +62,6 @@ import {
   sellValue as xhcnSellValue,
   upgradeCostFor as xhcnUpgradeCostFor,
   settlementFor,
-  upgradeCost as xhcnUpgradeCost,
   xhcnFee,
 } from './xhcn/rules.js';
 
@@ -979,6 +978,7 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
     subsidy: r.subsidy,
     welfare: r.welfare,
     welfareFactor: r.welfareFactor,
+    periodFactor: r.periodFactor,
     tax: r.tax,
     unrest: r.unrest,
     odaInterest: r.odaInterest,

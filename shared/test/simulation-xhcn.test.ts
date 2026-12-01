@@ -24,7 +24,8 @@ describe('Cờ Chủ tịch: mô phỏng', () => {
       `XHCN bot: 4 tỉnh ${m4} vòng (tỉnh đầu sụp ở vòng ${median(four.firstOut)}), 2 tỉnh ${median(two.rounds)}, 6 tỉnh ${median(six.rounds)}; tỉnh Tự Chủ Tài Chính thắng ${four.reformWins}/${four.wins}`,
     );
     expect(four.wins).toBe(games);
+    // An sinh 4–5 người tăng 0,5 mỗi kỳ, 6 người 0,3: ván dài hơn (bot ~90 vòng ở 4 tỉnh), thường dừng bằng giới hạn thời gian
     expect(m4).toBeGreaterThan(25);
-    expect(m4).toBeLessThan(55);
+    expect(m4).toBeLessThan(250);
   }, 300_000);
 });

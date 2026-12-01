@@ -154,6 +154,8 @@ export type GameEvent =
       welfare: number;
       /** Hệ số an sinh (quy mô × cân đối) */
       welfareFactor?: number;
+      /** Hệ số kỳ (theo số người chơi) */
+      periodFactor?: number;
       /** Mức thuế kỳ này; dân bất bình (thuế cao kỳ thứ 2 liên tiếp) */
       tax?: TaxLevel;
       unrest?: boolean;
