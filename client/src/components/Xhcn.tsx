@@ -403,7 +403,7 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         <b>Dự Án Trọng Điểm (ô 20)</b>
         <p className="mt-1">
           Dừng ở đây thì chọn 1 ô của mình làm Dự Án Trọng Điểm: phí ghé thăm của ô đó nhân ngẫu
-          nhiên ×2 đến ×4 (như Lễ Hội). Bàn có tối đa {rules.maxFestivals ?? 3} dự án trọng điểm
+          nhiên ×2 hoặc ×3 (như Lễ Hội). Bàn có tối đa {rules.maxFestivals ?? 3} dự án trọng điểm
           cùng lúc; quá thì dự án cũ nhất hết hiệu lực.
         </p>
       </div>

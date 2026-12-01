@@ -1954,7 +1954,11 @@ export function festivalTargets(s: GameState, pid: PlayerId): number[] {
 function doFestival(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
   if (!festivalTargets(s, p.id).includes(pos)) fail('Hãy chọn một ô đất (không thế chấp) của bạn');
-  const mult = isFreestyle(s) ? freestyleFestivalMult(c.rng) : c.rng.int(2, 4);
+  const mult = isFreestyle(s)
+    ? freestyleFestivalMult(c.rng)
+    : isXhcn(s)
+      ? c.rng.int(2, XHCN.projectMultMax)
+      : c.rng.int(2, 4);
   // Tổ chức lại ở ô đang có lễ hội thì bốc lại hệ số
   const list = activeFestivals(s).filter((f) => f.pos !== pos);
   list.push({ pos, owner: p.id, mult });

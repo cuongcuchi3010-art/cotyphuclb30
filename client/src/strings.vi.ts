@@ -459,7 +459,7 @@ export const S = {
     festivalTitle: '🎉 Tổ chức Lễ hội',
     projectTitle: '🎯 Chọn Dự Án Trọng Điểm',
     projectHint: (max: number) =>
-      `Chọn 1 ô của bạn: phí ghé thăm tăng ngẫu nhiên ×2 đến ×4. Bàn có tối đa ${max} dự án trọng điểm, quá ${max} thì dự án cũ nhất hết hiệu lực.`,
+      `Chọn 1 ô của bạn: phí ghé thăm tăng ngẫu nhiên ×2 hoặc ×3. Bàn có tối đa ${max} dự án trọng điểm, quá ${max} thì dự án cũ nhất hết hiệu lực.`,
     festivalHint: (max: number) =>
       `Chọn 1 ô đất của bạn: tiền thuê tăng ngẫu nhiên ×2 đến ×4. Bàn có tối đa ${max} lễ hội, quá ${max} thì lễ hội cũ nhất kết thúc.`,
     swapTitle: '😈 Hoán đổi số phận',

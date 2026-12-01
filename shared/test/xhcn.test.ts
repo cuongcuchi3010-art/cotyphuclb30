@@ -20,6 +20,8 @@ import {
   upgradeCost,
   upgradeCostFor,
   xhcnFee,
+  applyAction,
+  seededRng,
   festivalMult,
   rentFor,
   OWNABLE_INDICES,
@@ -201,7 +203,7 @@ describe('Cờ Chủ tịch: dừng ô', () => {
     expect(pl(t, 'p1').cash).toBe(1400);
   });
 
-  it('Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×4', () => {
+  it('Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×3', () => {
     let s = xg();
     own(s, 'p1', 6);
     pl(s, 'p1').position = 16;
@@ -210,6 +212,16 @@ describe('Cờ Chủ tịch: dừng ô', () => {
     ({ state: s } = act(s, 'p1', { type: 'chooseFestival', pos: 6 }, [3]));
     expect(festivalMult(s, 6)).toBe(3);
     expect(rentFor(s, 6, { diceTotal: 7 })).toBe(xhcnFee(s, 6) * 3);
+    // Hệ số ngẫu nhiên thật: chỉ ×2 hoặc ×3
+    const seen = new Set<number>();
+    for (let seed = 0; seed < 40; seed++) {
+      const g = xg();
+      own(g, 'p1', 6);
+      g.phase = { kind: 'cardChoice', choice: 'festival' };
+      const r = applyAction(g, 'p1', { type: 'chooseFestival', pos: 6 }, seededRng(seed));
+      seen.add(festivalMult(r.state, 6));
+    }
+    expect([...seen].sort()).toEqual([2, 3]);
     // Chưa có ô nào thì không có gì để chọn
     let t = xg();
     pl(t, 'p1').position = 16;
