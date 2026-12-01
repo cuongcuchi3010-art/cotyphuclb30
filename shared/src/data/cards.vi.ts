@@ -37,15 +37,15 @@ export type CardEffect =
   | { type: 'thunder'; count: number }
   /** Ác Quỷ: chọn 1 ô bất kỳ để đi tới */
   | { type: 'teleport' }
-  /** Cờ XHCN: mỗi dự án (đang hoạt động) thuộc ngành `sector` của người rút nhận (+) / nộp (−) `amount` */
+  /** Cờ Chủ tịch: mỗi dự án (đang hoạt động) thuộc ngành `sector` của người rút nhận (+) / nộp (−) `amount` */
   | { type: 'perSector'; sector: 'CN' | 'NN' | 'KT'; amount: number }
-  /** Cờ XHCN: mỗi dự án (đang hoạt động) của người rút nhận (+) / nộp (−) `amount` */
+  /** Cờ Chủ tịch: mỗi dự án (đang hoạt động) của người rút nhận (+) / nộp (−) `amount` */
   | { type: 'perProject'; amount: number }
-  /** Cờ XHCN: nhận `amount` nếu tỉnh có đủ 3 ngành */
+  /** Cờ Chủ tịch: nhận `amount` nếu tỉnh có đủ 3 ngành */
   | { type: 'ifBalanced'; amount: number }
-  /** Cờ XHCN: nộp `amount` nếu tỉnh chưa có đủ 3 ngành */
+  /** Cờ Chủ tịch: nộp `amount` nếu tỉnh chưa có đủ 3 ngành */
   | { type: 'ifUnbalanced'; amount: number }
-  /** Cờ XHCN: nộp `share` × tiền mặt đang có (làm tròn) */
+  /** Cờ Chủ tịch: nộp `share` × tiền mặt đang có (làm tròn) */
   | { type: 'shareOfCash'; share: number };
 
 export type DeckId = 'chance' | 'chest';
@@ -61,7 +61,7 @@ export interface Card {
   freestyleOnly?: boolean;
   /** Bộ thẻ Ác Quỷ: chỉ có khi Freestyle bật tuỳ chọn Bộ thẻ Ác Quỷ */
   devil?: boolean;
-  /** Chỉ có trong chế độ Cờ XHCN (và chế độ này chỉ dùng các thẻ có cờ này) */
+  /** Chỉ có trong chế độ Cờ Chủ tịch (và chế độ này chỉ dùng các thẻ có cờ này) */
   xhcn?: boolean;
 }
 
@@ -357,7 +357,7 @@ export const CHEST_CARDS: readonly Card[] = [
 ];
 
 /**
- * Cờ XHCN. `chest` = Chỉ Thị Trung Ương (ô 2, 17, 33), `chance` = Biến Động (ô 7, 22, 36).
+ * Cờ Chủ tịch. `chest` = Chỉ Thị Trung Ương (ô 2, 17, 33), `chance` = Biến Động (ô 7, 22, 36).
  * Đặt SAU các thẻ cũ trong bộ bài để chỉ số thẻ của ván cũ đã lưu không đổi.
  */
 const x = (id: string, deck: DeckId, text: string, effect: CardEffect): Card => ({
@@ -490,7 +490,7 @@ export function cardById(id: string): Card {
   return c;
 }
 
-/** Thẻ có dùng trong ván này không (thẻ chỉ-Freestyle, thẻ Ác Quỷ, thẻ Cờ XHCN) */
+/** Thẻ có dùng trong ván này không (thẻ chỉ-Freestyle, thẻ Ác Quỷ, thẻ Cờ Chủ tịch) */
 export function cardEnabled(card: Card, freestyle: boolean, devil = false, xhcn = false): boolean {
   if (xhcn || card.xhcn) return xhcn && !!card.xhcn;
   if (card.devil) return freestyle && devil;

@@ -434,3 +434,9 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Cờ XHCN: vay ngân hàng thành **Vay vốn ODA** (`Loan.oda`): không có hạn trả theo lượt, trả gốc lúc nào cũng được (`repay` = gốc); lãi 10% tiền gốc trừ ở mỗi kỳ quyết toán (dòng "Lãi vốn vay ODA" trong bảng quyết toán, `Settlement.odaInterest`). Khi vay ghi số hạ tầng đang có; trong 3 kỳ quyết toán (sửa từ 2) phải có thêm ít nhất 1 hạ tầng (đạt → `odaCommitMet`), quá hạn chưa có → ODA bị thu hồi, nợ gốc ngân hàng ngay (`odaRecalled`, thiếu thì gom tiền). Hạn mức giữ như cũ. PROTOCOL_VERSION = 4.
 - Sửa thông báo không tự đóng: hẹn giờ ẩn bị huỷ bởi cleanup của useEffect mỗi khi có sự kiện ván mới. Thêm `useHideTimer` (lib.ts) và dùng cho thông báo quyết toán XHCN (kèm nút ✕), thẻ bài lật, bong bóng xúc xắc, kết quả Sòng Bạc, kết quả Đấu Trí.
 - ODA (sửa): cam kết đạt khi có thêm ít nhất 1 ô bất kỳ (dự án hoặc hạ tầng, đang hoạt động) — `activeAssetCount`.
+
+## X-ChuTich — Đổi tên "Cờ Chủ tịch", an sinh theo quy mô và cân đối, bán dự án, nộp Trung Ương
+- Tên hiển thị chế độ `xhcn`: "Cờ XHCN" → **"Cờ Chủ tịch"** (mã chế độ giữ `xhcn`).
+- Chi an sinh = 150 × số kỳ × hệ số (`welfareFactor`): quy mô = 1 + 3% × số dự án + 2% × tổng cấp nâng cấp; cân đối = ×0,6 nếu 3 ngành bằng nhau (≥ 1 dự án), lệch thì × (1 + 8% × (ngành nhiều nhất − ít nhất)). Bảng quyết toán ghi hệ số. Bot không mua dự án làm lệch ngành quá 1. Mô phỏng bot 4 tỉnh ~34 vòng (cũ ~38).
+- Bán lại ô cho Trung Ương (`sellProject`): nhận 50% giá ô + 50% tiền đã nâng cấp (ô thế chấp nhận 0), ô về trống; nút trên thẻ ô, dùng được trong lượt hoặc khi gom tiền.
+- Chủ nợ "bank" ở Cờ Chủ tịch hiện là "Trung Ương" (giao diện + nhật ký). PROTOCOL_VERSION = 5.

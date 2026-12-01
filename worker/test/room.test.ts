@@ -180,7 +180,7 @@ describe('Phòng chơi', () => {
     expect(b.room.game!.bank).toEqual({ houses: 48, hotels: 16 });
   });
 
-  it('Cờ XHCN: tạo phòng, Tự Chủ Tài Chính, chơi qua Kho Bạc bằng hết giờ lượt', () => {
+  it('Cờ Chủ tịch: tạo phòng, Tự Chủ Tài Chính, chơi qua Kho Bạc bằng hết giờ lượt', () => {
     const { env, a, b, c } = setup3();
     a.msg({
       type: 'setRules',

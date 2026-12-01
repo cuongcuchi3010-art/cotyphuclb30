@@ -21,7 +21,7 @@ export function Lobby() {
   const rules = room.rules;
   const mode = rules.mode ?? 'classic';
   const free = mode === 'freestyle';
-  // Cờ XHCN: ẩn các tuỳ chọn không áp dụng (lương Khởi Hành, kho nhà, lễ hội, hũ tiền, cách xây…)
+  // Cờ Chủ tịch: ẩn các tuỳ chọn không áp dụng (lương Khởi Hành, kho nhà, lễ hội, hũ tiền, cách xây…)
   const xh = mode === 'xhcn';
   const setRules = (patch: Partial<Rules>) =>
     send({ type: 'setRules', rules: { ...rules, ...patch } });

@@ -13,7 +13,9 @@ import {
   missingSectors,
   nextSettlement,
   sectorCounts,
+  sellValue,
   settlementFor,
+  welfareFactor,
   upgradeCost,
   xhcnFee,
   OWNABLE_INDICES,
@@ -26,7 +28,7 @@ const card = (deck: 'chance' | 'chest', id: string) => DECKS[deck].findIndex((c)
 
 const xg = (n = 2) => mkGame(n, { mode: 'xhcn', auctions: false, bankruptcyMode: 'bankBuyout' });
 
-describe('Cờ XHCN: dữ liệu', () => {
+describe('Cờ Chủ tịch: dữ liệu', () => {
   it('24 dự án chia đều 3 ngành, 4 hạ tầng, đúng các ô có thể mua', () => {
     expect(XHCN_PROJECTS).toHaveLength(24);
     const by = { CN: 0, NN: 0, KT: 0 };
@@ -57,7 +59,7 @@ describe('Cờ XHCN: dữ liệu', () => {
   });
 });
 
-describe('Cờ XHCN: thu nhập, phí, đủ 3 ngành', () => {
+describe('Cờ Chủ tịch: thu nhập, phí, đủ 3 ngành', () => {
   it('thu nhập và phí theo cấp', () => {
     // Ô 39 giá 400
     expect([0, 1, 2, 3].map((L) => incomeAt(39, L))).toEqual([80, 160, 260, 360]);
@@ -87,7 +89,7 @@ describe('Cờ XHCN: thu nhập, phí, đủ 3 ngành', () => {
   });
 });
 
-describe('Cờ XHCN: quyết toán', () => {
+describe('Cờ Chủ tịch: quyết toán', () => {
   it('chưa có gì: trợ cấp − an sinh', () => {
     const s = xg();
     const r = settlementFor(s, pl(s, 'p1'), 1);
@@ -103,11 +105,28 @@ describe('Cờ XHCN: quyết toán', () => {
     expect(plan.projectBase).toBe(60);
     expect(plan.projectIncome).toBe(90);
     expect(plan.infraIncome).toBe(40);
-    expect(plan.net).toBe(90 + 40 + 150 - 300);
+    // 3 dự án 1/1/1: hệ số an sinh (1 + 3 × 3%) × 0,6 ≈ 0,65 → kỳ 2: 150 × 2 × 0,65 = 195
+    expect(plan.welfareFactor).toBe(0.65);
+    expect(plan.net).toBe(90 + 40 + 150 - 195);
     const reform = settlementFor(s, p, 2, true);
     expect(reform.projectIncome).toBeCloseTo(144);
     expect(reform.subsidy).toBe(0);
-    expect(reform.net).toBe(144 + 40 - 300);
+    expect(reform.net).toBe(144 + 40 - 195);
+  });
+
+  it('hệ số an sinh: tăng theo số dự án, cấp nâng cấp và độ lệch ngành; cân đối thì giảm mạnh', () => {
+    const s = xg();
+    expect(welfareFactor(s, 'p1').factor).toBe(1); // chưa có dự án
+    own(s, 'p1', 1, 3, 6); // NN, NN, CN: lệch 2 (KT = 0)
+    expect(welfareFactor(s, 'p1')).toMatchObject({ projects: 3, gap: 2 });
+    // (1 + 3 × 3%) × (1 + 2 × 8%) ≈ 1,26
+    expect(welfareFactor(s, 'p1').factor).toBe(1.26);
+    own(s, 'p1', 11, 13, 8); // thêm KT, KT, CN → 2/2/2 cân đối
+    const w = welfareFactor(s, 'p1');
+    expect(w.gap).toBe(0);
+    expect(w.factor).toBe(0.71); // (1 + 6 × 3%) × 0,6
+    s.properties[1]!.houses = 3; // nâng cấp → tăng quy mô
+    expect(welfareFactor(s, 'p1').factor).toBe(0.74); // (1 + 18% + 3 × 2%) × 0,6
   });
 
   it('nextSettlement dùng số kỳ tiếp theo', () => {
@@ -124,7 +143,7 @@ describe('Cờ XHCN: quyết toán', () => {
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 3])); // 36 → 1 (dự án của mình)
     const p = pl(s, 'p1');
     expect(p.settlements).toBe(1);
-    expect(p.cash).toBe(1500 + 90 + 150 - 150);
+    expect(p.cash).toBe(1500 + 90 + 150 - 98); // an sinh 150 × 0,65 ≈ 98
   });
 
   it('quyết toán âm thành nợ ngân hàng, thiếu tiền thì vào Gom tiền', () => {
@@ -137,7 +156,7 @@ describe('Cờ XHCN: quyết toán', () => {
   });
 });
 
-describe('Cờ XHCN: dừng ô', () => {
+describe('Cờ Chủ tịch: dừng ô', () => {
   it('dừng lại dự án của mình: nâng đúng 1 cấp, tối đa cấp 3', () => {
     let s = xg();
     own(s, 'p1', 6);
@@ -196,7 +215,7 @@ describe('Cờ XHCN: dừng ô', () => {
   });
 });
 
-describe('Cờ XHCN: thẻ', () => {
+describe('Cờ Chủ tịch: thẻ', () => {
   it('perSector, perProject, ifBalanced, ifUnbalanced, shareOfCash', () => {
     // Chỉ Thị ở ô 2 (từ 0 tung 1+1), Biến Động ở ô 7 (tung 3+4)
     const chest = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {
@@ -277,14 +296,14 @@ describe('Cờ XHCN: thẻ', () => {
   });
 });
 
-describe('Cờ XHCN: Tự Chủ Tài Chính và sụp đổ', () => {
+describe('Cờ Chủ tịch: Tự Chủ Tài Chính và sụp đổ', () => {
   it('Tự Chủ Tài Chính: trừ 200, một chiều, chỉ trước khi tung', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'reform' }));
     expect(pl(s, 'p1')).toMatchObject({ reformed: true, cash: 1300 });
     expect(() => act(s, 'p1', { type: 'reform' })).toThrow('Tự Chủ Tài Chính rồi');
     expect(() => act(s, 'p2', { type: 'reform' })).toThrow();
-    expect(() => act(mkGame(), 'p1', { type: 'reform' })).toThrow('Cờ XHCN');
+    expect(() => act(mkGame(), 'p1', { type: 'reform' })).toThrow('Cờ Chủ tịch');
   });
 
   it('sụp đổ: tài sản về trống, không đấu giá', () => {
@@ -301,7 +320,7 @@ describe('Cờ XHCN: Tự Chủ Tài Chính và sụp đổ', () => {
   });
 });
 
-describe('Cờ XHCN: bot', () => {
+describe('Cờ Chủ tịch: bot', () => {
   it('kỳ Tự Chủ Tài Chính của bot nằm trong 3–6', () => {
     for (const id of ['a', 'b', 'bot-1', 'xyz', 'p6']) {
       const k = botReformAt(id);
@@ -311,7 +330,7 @@ describe('Cờ XHCN: bot', () => {
   });
 });
 
-describe('Cờ XHCN: vốn vay ODA', () => {
+describe('Cờ Chủ tịch: vốn vay ODA', () => {
   /** p1 đi từ ô 36 qua Kho Bạc (quyết toán) rồi tới ô 2 (Chỉ Thị) */
   const settle = (s: ReturnType<typeof xg>) => {
     pl(s, 'p1').position = 36;
@@ -365,5 +384,26 @@ describe('Cờ XHCN: vốn vay ODA', () => {
     expect(s.loans).toHaveLength(0);
     // Kỳ 1: −40 · kỳ 2: −150 − 40 · kỳ 3: −300 − 40 · thu hồi −400
     expect(pl(s, 'p1').cash).toBe(1500 + 400 - 40 - 190 - 340 - 400);
+  });
+});
+
+describe('Cờ Chủ tịch: bán lại dự án cho Trung Ương', () => {
+  it('nhận 50% giá ô + 50% tiền nâng cấp, ô về trống', () => {
+    let s = xg();
+    own(s, 'p1', 6);
+    s.properties[6]!.houses = 2;
+    const v = sellValue(s, 6);
+    expect(v).toBe(Math.round((100 + 2 * upgradeCost(6)) * 0.5));
+    const cash = pl(s, 'p1').cash;
+    ({ state: s } = act(s, 'p1', { type: 'sellProject', pos: 6 }));
+    expect(pl(s, 'p1').cash).toBe(cash + v);
+    expect(s.properties[6]).toEqual({ owner: null, houses: 0, mortgaged: false });
+    expect(() => act(s, 'p1', { type: 'sellProject', pos: 6 })).toThrow('không phải của bạn');
+  });
+
+  it('chế độ khác không bán được', () => {
+    const s = mkGame(2);
+    own(s, 'p1', 1);
+    expect(() => act(s, 'p1', { type: 'sellProject', pos: 1 })).toThrow('Cờ Chủ tịch');
   });
 });

@@ -47,6 +47,8 @@ export type PlayerAction =
   | { type: 'chooseSwap'; to: PlayerId }
   | { type: 'chooseTeleport'; pos: number }
   | { type: 'bankLoan'; amount: number }
+  /** Cờ Chủ tịch: bán lại dự án / hạ tầng cho Trung Ương */
+  | { type: 'sellProject'; pos: number }
   | { type: 'repayLoan'; id: string }
   | {
       type: 'proposeLoan';
@@ -71,7 +73,7 @@ export type PlayerAction =
   | { type: 'mercyRequest' }
   /** Chủ ô: free = giảm 100%, half = giảm 50%, full = từ chối */
   | { type: 'mercyChoice'; choice: MercyChoice }
-  /** Cờ XHCN: Tự Chủ Tài Chính (trước khi tung, một chiều) */
+  /** Cờ Chủ tịch: Tự Chủ Tài Chính (trước khi tung, một chiều) */
   | { type: 'reform' };
 
 export type SystemAction =
@@ -135,10 +137,10 @@ export type GameEvent =
       t: 'collect';
       playerId: PlayerId;
       amount: number;
-      /** emulation: Cờ XHCN, thưởng Hội Nghị Thi Đua */
+      /** emulation: Cờ Chủ tịch, thưởng Hội Nghị Thi Đua */
       reason: 'card' | 'jackpot' | 'emulation';
     }
-  /** Cờ XHCN: quyết toán kỳ `k` ở Kho Bạc */
+  /** Cờ Chủ tịch: quyết toán kỳ `k` ở Kho Bạc */
   | {
       t: 'settlement';
       playerId: PlayerId;
@@ -147,16 +149,19 @@ export type GameEvent =
       infraIncome: number;
       subsidy: number;
       welfare: number;
+      /** Hệ số an sinh (quy mô × cân đối) */
+      welfareFactor?: number;
       /** Lãi vốn vay ODA */
       odaInterest?: number;
       balanced: boolean;
       reformed: boolean;
       net: number;
     }
-  /** Cờ XHCN: cam kết ODA đạt (có thêm hạ tầng) / bị thu hồi (quá hạn) */
+  /** Cờ Chủ tịch: cam kết ODA đạt (có thêm hạ tầng) / bị thu hồi (quá hạn) */
   | { t: 'odaCommitMet'; playerId: PlayerId }
+  | { t: 'projectSold'; playerId: PlayerId; pos: number; amount: number }
   | { t: 'odaRecalled'; playerId: PlayerId; amount: number }
-  /** Cờ XHCN: Tự Chủ Tài Chính */
+  /** Cờ Chủ tịch: Tự Chủ Tài Chính */
   | { t: 'reform'; playerId: PlayerId; cost: number }
   | { t: 'card'; playerId: PlayerId; deck: DeckId; cardId: string }
   | { t: 'getJailCard'; playerId: PlayerId; deck: DeckId }

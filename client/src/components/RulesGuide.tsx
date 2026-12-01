@@ -34,7 +34,7 @@ export function RulesModal({ open, onClose }: { open: boolean; onClose: () => vo
     return (
       <Modal open={open} onClose={onClose} className="sm:max-w-2xl">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="text-xl font-extrabold text-son dark:text-nghe">⭐ Luật Cờ XHCN</div>
+          <div className="text-xl font-extrabold text-son dark:text-nghe">⭐ Luật Cờ Chủ tịch</div>
           <Btn variant="ghost" onClick={onClose} aria-label={S.guide.close}>
             ✕
           </Btn>

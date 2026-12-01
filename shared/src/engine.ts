@@ -59,6 +59,7 @@ import {
   isProjectPos,
   isXhcn,
   sectorCounts,
+  sellValue as xhcnSellValue,
   settlementFor,
   upgradeCost as xhcnUpgradeCost,
   xhcnFee,
@@ -276,7 +277,7 @@ export function blockHasNoBuildings(s: GameState, pos: number): boolean {
   return groupHasNoBuildings(s, pos);
 }
 
-/** Giá xây 1 cấp ở ô `pos`: Cờ XHCN theo dự án (kể cả ô 12, 28), chế độ khác là houseCost của ô đất */
+/** Giá xây 1 cấp ở ô `pos`: Cờ Chủ tịch theo dự án (kể cả ô 12, 28), chế độ khác là houseCost của ô đất */
 export function levelCost(s: GameState, pos: number): number {
   if (isXhcn(s)) return xhcnUpgradeCost(pos);
   const sq = square(pos);
@@ -655,6 +656,20 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       if (!canManage(s, p, 'sell')) fail('Không thể bán nhà lúc này');
       sellBuilding(c, p, a.pos);
       return;
+    case 'sellProject': {
+      if (!isXhcn(s)) fail('Chỉ có ở chế độ Cờ Chủ tịch');
+      if (!canManage(s, p, 'mortgage')) fail('Không thể bán lúc này');
+      const st = getProp(s, a.pos);
+      if (st.owner !== p.id) fail('Ô này không phải của bạn');
+      const amount = xhcnSellValue(s, a.pos);
+      st.owner = null;
+      st.houses = 0;
+      st.mortgaged = false;
+      s.mortgageChoices = s.mortgageChoices.filter((m) => m.pos !== a.pos);
+      p.cash += amount;
+      c.ev.push({ t: 'projectSold', playerId: p.id, pos: a.pos, amount });
+      return;
+    }
     case 'mortgage':
       if (!canManage(s, p, 'mortgage')) fail('Không thể thế chấp lúc này');
       mortgage(c, p, a.pos);
@@ -672,8 +687,8 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       nextTurn(c);
       return;
     case 'reform':
-      // Cờ XHCN: Tự Chủ Tài Chính trong lượt mình, trước khi tung. Một chiều.
-      if (!isXhcn(s)) fail('Chỉ có trong chế độ Cờ XHCN');
+      // Cờ Chủ tịch: Tự Chủ Tài Chính trong lượt mình, trước khi tung. Một chiều.
+      if (!isXhcn(s)) fail('Chỉ có trong chế độ Cờ Chủ tịch');
       requireCurrent(c, p);
       requirePhase(c, 'awaitRoll');
       if (p.reformed) fail('Tỉnh đã Tự Chủ Tài Chính rồi');
@@ -943,7 +958,7 @@ function moveBy(c: Ctx, p: PlayerState, steps: number, byDice = false): void {
   }
 }
 
-/** Cờ XHCN: qua / dừng Kho Bạc thì quyết toán một kỳ. Âm thì thành khoản nợ ngân hàng. */
+/** Cờ Chủ tịch: qua / dừng Kho Bạc thì quyết toán một kỳ. Âm thì thành khoản nợ ngân hàng. */
 function xhcnSettle(c: Ctx, p: PlayerState): void {
   p.settlements = (p.settlements ?? 0) + 1;
   const r = settlementFor(c.s, p, p.settlements);
@@ -955,6 +970,7 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
     infraIncome: r.infraIncome,
     subsidy: r.subsidy,
     welfare: r.welfare,
+    welfareFactor: r.welfareFactor,
     odaInterest: r.odaInterest,
     balanced: r.balanced,
     reformed: r.reformed,
@@ -1076,7 +1092,7 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
 // Thẻ bài
 // ---------------------------------------------------------------------------
 
-/** Cờ XHCN: ô 4 (nộp 10% tiền mặt), ô 38 (Quỹ Thiên Tai), ô 20 (Hội Nghị Thi Đua) */
+/** Cờ Chủ tịch: ô 4 (nộp 10% tiền mặt), ô 38 (Quỹ Thiên Tai), ô 20 (Hội Nghị Thi Đua) */
 function xhcnSpecialSquare(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
   if (pos === PARKING_INDEX) {
@@ -1106,7 +1122,7 @@ function returnJailCard(s: GameState, deck: DeckId): void {
   s.decks[deck].push(idx);
 }
 
-/** Cờ XHCN: thẻ cộng (+) / trừ (−) tiền của người rút */
+/** Cờ Chủ tịch: thẻ cộng (+) / trừ (−) tiền của người rút */
 function cardMoney(c: Ctx, p: PlayerState, amount: number): void {
   if (amount > 0) {
     p.cash += amount;
@@ -2324,7 +2340,7 @@ export function canBuild(s: GameState, p: PlayerState, pos: number): string | nu
   return null;
 }
 
-/** Cờ XHCN: dừng lại dự án của mình thì nâng 1 cấp, tối đa cấp 3 */
+/** Cờ Chủ tịch: dừng lại dự án của mình thì nâng 1 cấp, tối đa cấp 3 */
 function canUpgradeXhcn(s: GameState, p: PlayerState, pos: number): string | null {
   if (!isProjectPos(pos)) return 'Chỉ nâng cấp được dự án';
   const st = s.properties[pos]!;

@@ -198,7 +198,7 @@ function step(s: GameState, rng: Rng): GameState {
 
 const XHCN_RULES = { mode: 'xhcn', auctions: false, bankruptcyMode: 'bankBuyout' } as const;
 
-/** Cờ XHCN, hành động ngẫu nhiên (kể cả giao dịch, vay, thế chấp): giữ invariant, mọi ván kết thúc */
+/** Cờ Chủ tịch, hành động ngẫu nhiên (kể cả giao dịch, vay, thế chấp): giữ invariant, mọi ván kết thúc */
 export function runXhcnSimulation(
   from: number,
   count: number,
@@ -225,7 +225,7 @@ export function runXhcnSimulation(
   return { finished, capped };
 }
 
-/** Cờ XHCN, mọi người là bot của game: trả về số vòng mỗi ván (lượt / số người) */
+/** Cờ Chủ tịch, mọi người là bot của game: trả về số vòng mỗi ván (lượt / số người) */
 export function runXhcnBotGames(
   n: number,
   count: number,

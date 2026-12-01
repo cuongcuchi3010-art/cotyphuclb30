@@ -290,7 +290,7 @@ const CORNER_STYLE: Record<number, { bg: string; fg: string; sub?: string }> = {
 
 const FESTIVAL_CORNER = { bg: 'linear-gradient(135deg,#FFE3F1,#FFC4E1)', fg: '#B0186B', sub: 'x' };
 
-/** Cờ XHCN: dòng phụ ở ô góc */
+/** Cờ Chủ tịch: dòng phụ ở ô góc */
 const XHCN_CORNER_SUB: Record<number, string> = {
   0: 'Quyết toán',
   10: 'Chỉ ghé thăm',
@@ -580,7 +580,7 @@ function Buildings({ houses, side, xhcn }: { houses: number; side: string; xhcn?
       style={{ fontSize: '1.35cqw' }}
     >
       {xhcn ? (
-        // Cờ XHCN: cấp dự án 1–3
+        // Cờ Chủ tịch: cấp dự án 1–3
         Array.from({ length: houses }, (_, i) => <span key={i}>⭐</span>)
       ) : houses === 5 ? (
         <span>🏨</span>

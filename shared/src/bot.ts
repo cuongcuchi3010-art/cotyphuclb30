@@ -15,7 +15,7 @@ import {
   liquidationValue,
   totalOwed,
 } from './engine.js';
-import { XHCN, botReformAt, isXhcn } from './xhcn/rules.js';
+import { XHCN, botReformAt, isXhcn, sectorCounts, sectorOf } from './xhcn/rules.js';
 import type { GameState, PlayerId, Rng } from './types.js';
 
 export interface Plan {
@@ -81,7 +81,7 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
     case 'awaitRoll':
       if (me.inJail && me.jailCards.length > 0)
         return { by: botId, action: { type: 'useJailCard' } };
-      // Cờ XHCN: Tự Chủ Tài Chính ở một kỳ cố định (3–6) nếu còn đủ tiền
+      // Cờ Chủ tịch: Tự Chủ Tài Chính ở một kỳ cố định (3–6) nếu còn đủ tiền
       if (
         xhcn &&
         !me.reformed &&
@@ -93,13 +93,20 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
       return { by: botId, action: { type: 'roll' } };
     case 'awaitBuy': {
       const price = ownable(ph.pos).price;
+      // Cờ Chủ tịch: giữ 3 ngành cân đối (an sinh tăng khi lệch) — không mua ngành đã hơn ngành ít nhất 1 dự án
+      const sec = xhcn ? sectorOf(ph.pos) : null;
+      if (sec) {
+        const c = sectorCounts(s, botId);
+        if (c[sec] - Math.min(c.CN, c.NN, c.KT) >= 1)
+          return { by: botId, action: { type: 'decline' } };
+      }
       return {
         by: botId,
         action: { type: me.cash - price >= BOT_RESERVE ? 'buy' : 'decline' },
       };
     }
     case 'awaitEnd': {
-      // Cờ XHCN: nâng dự án vừa dừng lại nếu sau khi trả còn ≥ 300
+      // Cờ Chủ tịch: nâng dự án vừa dừng lại nếu sau khi trả còn ≥ 300
       if (xhcn) {
         const pos = s.buildPass;
         if (

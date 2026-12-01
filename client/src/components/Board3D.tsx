@@ -137,7 +137,7 @@ function tileLook(
     name = 'Lễ Hội';
     icon = '🎉';
   }
-  // Cờ XHCN: tên + biểu tượng ô theo bàn XHCN
+  // Cờ Chủ tịch: tên + biểu tượng ô theo bàn XHCN
   if (isXhcnGame(game)) {
     const x = xhcnSquare(i);
     name = x.short ?? x.name;

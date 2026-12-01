@@ -99,7 +99,7 @@ export const S = {
     rules: 'Luật chơi',
     startingCash: 'Tiền khởi đầu',
     mode: 'Chế độ chơi',
-    modes: { classic: 'Cổ điển', freestyle: 'Freestyle', xhcn: 'Cờ XHCN' },
+    modes: { classic: 'Cổ điển', freestyle: 'Freestyle', xhcn: 'Cờ Chủ tịch' },
     modeInfo: {
       classic: 'Luật cờ tỷ phú quen thuộc, tuỳ chỉnh bên dưới.',
       freestyle:
@@ -107,7 +107,7 @@ export const S = {
       xhcn: 'Mỗi người là Chủ tịch một tỉnh. Đầu tư dự án 3 ngành, qua Kho Bạc thì nhận thu nhập và trừ chi an sinh (tăng dần mỗi kỳ). Đủ 3 ngành thì thu ×1,5. Có thể Tự Chủ Tài Chính. Tỉnh trụ lại cuối cùng thắng.',
     },
     xhcnInfo:
-      'Cờ XHCN dùng luật riêng: không có lương Khởi Hành (thay bằng quyết toán ở Kho Bạc), dự án nâng tối đa cấp 3, tỉnh sụp đổ thì dự án về trống. Tiền tính bằng tỷ.',
+      'Cờ Chủ tịch dùng luật riêng: không có lương Khởi Hành (thay bằng quyết toán ở Kho Bạc), dự án nâng tối đa cấp 3, tỉnh sụp đổ thì dự án về trống. Tiền tính bằng tỷ.',
     goSalary: 'Tiền qua Khởi Hành',
     rentMult: 'Hệ số tiền thuê',
     feeMult: 'Hệ số tiền phạt, thuế, thẻ',

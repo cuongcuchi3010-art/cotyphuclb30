@@ -129,9 +129,9 @@ export interface PlayerState {
   /** Thứ tự phá sản (1 = phá sản đầu tiên) */
   bankruptOrder?: number;
   stats: PlayerStats;
-  /** Cờ XHCN: số kỳ quyết toán đã qua (Kho Bạc) */
+  /** Cờ Chủ tịch: số kỳ quyết toán đã qua (Kho Bạc) */
   settlements?: number;
-  /** Cờ XHCN: đã Tự Chủ Tài Chính (một chiều) */
+  /** Cờ Chủ tịch: đã Tự Chủ Tài Chính (một chiều) */
   reformed?: boolean;
 }
 
@@ -165,7 +165,7 @@ export type DebtReason =
   | 'collectEach'
   | 'loan'
   | 'casino'
-  /** Cờ XHCN: thâm hụt kỳ quyết toán ở Kho Bạc */
+  /** Cờ Chủ tịch: thâm hụt kỳ quyết toán ở Kho Bạc */
   | 'settlement';
 
 /** Việc cần làm tiếp sau khi trả hết nợ */
@@ -213,7 +213,7 @@ export interface Loan {
   /** Số lượt (của người vay) còn lại trước khi đến hạn */
   turnsLeft: number;
   /**
-   * Cờ XHCN: vốn vay ODA — không có hạn trả, lãi trả ở mỗi kỳ quyết toán, cam kết có thêm ít nhất
+   * Cờ Chủ tịch: vốn vay ODA — không có hạn trả, lãi trả ở mỗi kỳ quyết toán, cam kết có thêm ít nhất
    * 1 hạ tầng trong 2 kỳ quyết toán (không đạt thì ODA bị thu hồi, trả gốc ngay).
    */
   oda?: {

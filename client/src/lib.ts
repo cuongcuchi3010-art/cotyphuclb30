@@ -12,12 +12,12 @@ import {
   type RoomView,
 } from '@cotyphu/shared';
 
-/** Ván đang chơi chế độ Cờ XHCN */
+/** Ván đang chơi chế độ Cờ Chủ tịch */
 export function isXhcnGame(game: GameState | null | undefined): boolean {
   return game?.rules.mode === 'xhcn';
 }
 
-/** Cờ XHCN: màu dải ô theo ngành (hạ tầng xám), null nếu không phải ô mua được */
+/** Cờ Chủ tịch: màu dải ô theo ngành (hạ tầng xám), null nếu không phải ô mua được */
 export function xhcnBandColor(pos: number): string | null {
   const x = xhcnSquare(pos);
   if (x.sector) return SECTOR_INFO[x.sector].color;
@@ -97,7 +97,8 @@ export function photoOf(room: RoomView | null, id: string | null | undefined): s
 }
 
 export function nameOf(room: RoomView | null, id: string | null | undefined): string {
-  if (id === 'bank') return 'Ngân hàng';
+  // Cờ Chủ tịch: tiền nộp / nợ "ngân hàng" là nộp Trung Ương
+  if (id === 'bank') return room?.game?.rules.mode === 'xhcn' ? 'Trung Ương' : 'Ngân hàng';
   return room?.players.find((p) => p.id === id)?.name ?? '?';
 }
 
@@ -230,7 +231,7 @@ export function squareName(game: GameState | null | undefined, pos: number, shor
  * Ô công ty (METUB, EVN…) giữ logo thật nên trả null.
  */
 export function tileIconUrl(game: GameState | null | undefined, pos: number): string | null {
-  // Cờ XHCN: dùng biểu tượng emoji của từng ô (xhcnSquare(pos).icon)
+  // Cờ Chủ tịch: dùng biểu tượng emoji của từng ô (xhcnSquare(pos).icon)
   if (isXhcnGame(game)) return null;
   const ck = game ? casinoKindAt(game, pos) : null;
   if (ck) return `/tiles/casino-${ck}.svg`;

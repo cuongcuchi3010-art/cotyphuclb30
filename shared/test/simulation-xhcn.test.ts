@@ -4,7 +4,7 @@ import { runXhcnBotGames, runXhcnSimulation } from './sim.js';
 const TOTAL = Number(process.env.SIM_GAMES ?? 500);
 const median = (xs: number[]) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
-describe('Cờ XHCN: mô phỏng', () => {
+describe('Cờ Chủ tịch: mô phỏng', () => {
   // 500 ván hành động ngẫu nhiên (2–6 tỉnh, có giao dịch, vay, thế chấp): giữ invariant, không kẹt
   for (let from = 0; from < TOTAL; from += 50) {
     const count = Math.min(50, TOTAL - from);

@@ -1,5 +1,5 @@
 /**
- * Bàn cờ chế độ Cờ XHCN (rules.mode = 'xhcn').
+ * Bàn cờ chế độ Cờ Chủ tịch (rules.mode = 'xhcn').
  * Giữ nguyên 40 vị trí và `kind` của board.vi.ts (giá các ô cũng trùng), nên hình học bàn cờ không đổi.
  * File này chỉ đổi tên ô, gán ngành cho từng dự án và giá nâng cấp. Số liệu chép từ docs/xhcn/xhcn-data.json.
  * - Ô đất (street) và 2 ô tiện ích cũ (12, 28) là DỰ ÁN, mỗi dự án thuộc 1 ngành.

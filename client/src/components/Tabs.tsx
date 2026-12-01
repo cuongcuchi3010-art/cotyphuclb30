@@ -80,7 +80,7 @@ export function TabContent() {
   return <ChatTab />;
 }
 
-/** Ván đang xem là Cờ XHCN (tên ô, màu ô theo ngành) */
+/** Ván đang xem là Cờ Chủ tịch (tên ô, màu ô theo ngành) */
 const xhcnNow = () => useStore.getState().room?.game?.rules.mode === 'xhcn';
 
 /** Biểu tượng + tên ô trong danh sách tài sản / giao dịch */

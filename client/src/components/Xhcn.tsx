@@ -1,4 +1,4 @@
-/** Giao diện riêng của chế độ Cờ XHCN (rules.mode = 'xhcn') */
+/** Giao diện riêng của chế độ Cờ Chủ tịch (rules.mode = 'xhcn') */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -6,6 +6,7 @@ import {
   SECTORS,
   SECTOR_INFO,
   XHCN,
+  sellValue,
   formatMoney,
   mortgageValue,
   ownable,
@@ -175,7 +176,7 @@ export function XhcnProjectTable({ pos, level }: { pos: number; level: number | 
   );
 }
 
-/** Thẻ ô (bấm vào ô trên bàn cờ) ở chế độ Cờ XHCN */
+/** Thẻ ô (bấm vào ô trên bàn cờ) ở chế độ Cờ Chủ tịch */
 export function XhcnPropertyCard({ pos, onClose }: { pos: number; onClose: () => void }) {
   const { room, game, me } = useGame();
   const act = useStore((s) => s.act);
@@ -251,6 +252,16 @@ export function XhcnPropertyCard({ pos, onClose }: { pos: number; onClose: () =>
               Thế chấp (+{formatMoney(mortgageValue(pos))})
             </Btn>
           )}
+          <Btn
+            variant="danger"
+            className="col-span-2"
+            onClick={() => {
+              act({ type: 'sellProject', pos });
+              onClose();
+            }}
+          >
+            🏷️ Bán lại cho Trung Ương (+{formatMoney(sellValue(game!, pos))})
+          </Btn>
         </div>
       )}
       <Btn variant="ghost" big className="mt-4 w-full" onClick={onClose}>
@@ -260,7 +271,7 @@ export function XhcnPropertyCard({ pos, onClose }: { pos: number; onClose: () =>
   );
 }
 
-/** Bảng luật Cờ XHCN (bản đơn giản) */
+/** Bảng luật Cờ Chủ tịch (bản đơn giản) */
 export function XhcnRules({ rules }: { rules: Rules }) {
   const box = 'rounded-2xl bg-white/80 p-3 shadow-sm dark:bg-white/5';
   return (
@@ -305,8 +316,12 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           <li>+ Thu nhập hạ tầng.</li>
           <li>+ Trợ cấp Trung ương {formatMoney(XHCN.subsidy)} (nếu chưa Tự Chủ Tài Chính).</li>
           <li>
-            − Chi an sinh = {XHCN.welfare} × số kỳ: kỳ 1 trả {formatMoney(XHCN.welfare)}, kỳ 2 trả{' '}
-            {formatMoney(XHCN.welfare * 2)}… Càng về sau càng nặng, nên phải đầu tư sớm.
+            − Chi an sinh = {XHCN.welfare} × số kỳ × hệ số an sinh. Hệ số tăng{' '}
+            {Math.round(XHCN.welfarePerProject * 100)}% mỗi dự án và{' '}
+            {Math.round(XHCN.welfarePerLevel * 100)}% mỗi cấp nâng cấp; 3 ngành lệch nhau thì tăng
+            thêm {Math.round(XHCN.welfarePerGap * 100)}% cho mỗi dự án chênh; 3 ngành bằng nhau thì
+            chỉ còn ×{String(XHCN.welfareBalanced).replace('.', ',')}. Tỉnh to mà lệch ngành thì bộ
+            máy rất tốn.
           </li>
         </ul>
         <p className="mt-1">Âm thì phải trả cho ngân hàng; thiếu tiền thì gom tiền như thường.</p>
@@ -330,8 +345,9 @@ export function XhcnRules({ rules }: { rules: Rules }) {
       <div className={box}>
         <b>5. Thiếu tiền</b>
         <p className="mt-1">
-          Hạ cấp dự án (nhận 50% giá nâng cấp) hoặc thế chấp (nhận 50% giá). Vẫn thiếu thì tỉnh sụp
-          đổ, dự án về trống. Vay tỉnh bạn, giao dịch dự án dùng như chế độ khác.
+          Hạ cấp dự án (nhận 50% giá nâng cấp), thế chấp (nhận 50% giá) hoặc bán lại ô cho Trung
+          Ương (nhận 50% giá ô + 50% tiền đã nâng cấp, ô về trống; bấm vào ô để bán). Vẫn thiếu thì
+          tỉnh sụp đổ, dự án về trống. Vay tỉnh bạn, giao dịch dự án dùng như chế độ khác.
         </p>
         <p className="mt-1">
           <b>Vay vốn ODA</b> (thay vay ngân hàng): không có hạn trả, trả gốc lúc nào cũng được; lãi{' '}
@@ -428,7 +444,10 @@ export function SettlementNotices() {
                     />
                     {e.infraIncome > 0 && <Row label="Thu nhập hạ tầng" v={e.infraIncome} />}
                     {e.subsidy > 0 && <Row label="Trợ cấp Trung ương" v={e.subsidy} />}
-                    <Row label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k})`} v={-e.welfare} />
+                    <Row
+                      label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k}${e.welfareFactor !== undefined ? ` × hệ số ${String(e.welfareFactor).replace('.', ',')}` : ''})`}
+                      v={-e.welfare}
+                    />
                     {!!e.odaInterest && <Row label="Lãi vốn vay ODA" v={-e.odaInterest} />}
                   </tbody>
                 </table>

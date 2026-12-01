@@ -1,5 +1,5 @@
 /**
- * Cờ XHCN (bản đơn giản, xem docs/xhcn/LUAT-DON-GIAN.md): luật thuần, không I/O.
+ * Cờ Chủ tịch (bản đơn giản, xem docs/xhcn/LUAT-DON-GIAN.md): luật thuần, không I/O.
  * Mọi con số gom ở `XHCN` để chỉnh sau khi chơi thử.
  */
 import { ownable } from '../data/board.vi.js';
@@ -22,8 +22,16 @@ export const XHCN = {
   feeFactors: [0.1, 0.35, 0.7, 1.1],
   /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Tự Chủ Tài Chính) */
   subsidy: 150,
-  /** Chi an sinh = welfare × số thứ tự kỳ */
+  /** Chi an sinh = welfare × số thứ tự kỳ × hệ số quy mô × hệ số cân đối */
   welfare: 150,
+  /** Hệ số quy mô: +5% mỗi dự án, +4% mỗi cấp nâng cấp */
+  welfarePerProject: 0.03,
+  welfarePerLevel: 0.02,
+  /** Hệ số cân đối: 3 ngành bằng nhau → ×0,6; lệch thì +15% cho mỗi dự án chênh (ngành nhiều nhất − ít nhất) */
+  welfareBalanced: 0.6,
+  welfarePerGap: 0.08,
+  /** Bán dự án cho Trung Ương: nhận % giá dự án (cộng % tiền đã nâng cấp) */
+  sellShare: 0.5,
   /** Vốn vay ODA: lãi mỗi kỳ quyết toán (% tiền gốc) */
   odaRatePct: 10,
   /** ODA: số kỳ quyết toán để có thêm ít nhất 1 hạ tầng */
@@ -88,6 +96,36 @@ export function sectorCounts(s: GameState, id: PlayerId): Record<Sector, number>
   return out;
 }
 
+/**
+ * Hệ số chi an sinh của tỉnh:
+ * - quy mô: 1 + 5% × số dự án + 4% × tổng cấp nâng cấp (tỉnh càng to, bộ máy càng tốn);
+ * - cân đối: 3 ngành có số dự án bằng nhau (≥ 1) → ×0,6; lệch thì × (1 + 15% × (ngành nhiều nhất − ngành ít nhất)).
+ */
+export function welfareFactor(
+  s: GameState,
+  id: PlayerId,
+): {
+  factor: number;
+  size: number;
+  balance: number;
+  projects: number;
+  levels: number;
+  gap: number;
+} {
+  const c = sectorCounts(s, id);
+  const projects = c.CN + c.NN + c.KT;
+  const levels = activeOwned(s, id, XHCN_PROJECTS).reduce(
+    (a, i) => a + (s.properties[i]?.houses ?? 0),
+    0,
+  );
+  const size = 1 + XHCN.welfarePerProject * projects + XHCN.welfarePerLevel * levels;
+  const vals = SECTORS.map((k) => c[k]);
+  const gap = Math.max(...vals) - Math.min(...vals);
+  const balance =
+    projects === 0 ? 1 : gap === 0 ? XHCN.welfareBalanced : 1 + XHCN.welfarePerGap * gap;
+  return { factor: Math.round(size * balance * 100) / 100, size, balance, projects, levels, gap };
+}
+
 /** Có đủ 3 ngành (mỗi ngành ít nhất 1 dự án không thế chấp) */
 export function isBalanced(s: GameState, id: PlayerId): boolean {
   const c = sectorCounts(s, id);
@@ -126,6 +164,8 @@ export interface Settlement {
   infraIncome: number;
   subsidy: number;
   welfare: number;
+  /** Hệ số an sinh (quy mô × cân đối) */
+  welfareFactor: number;
   /** Lãi vốn vay ODA phải trả kỳ này */
   odaInterest: number;
   balanced: boolean;
@@ -148,7 +188,8 @@ export function settlementFor(
     projectBase * (balanced ? XHCN.balancedMult : 1) * (reformed ? XHCN.reformMult : 1);
   const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
   const subsidy = reformed ? 0 : XHCN.subsidy;
-  const welfare = XHCN.welfare * k;
+  const wf = welfareFactor(s, p.id);
+  const welfare = Math.round(XHCN.welfare * k * wf.factor);
   const odaInterest = odaInterestOf(s, p.id);
   const net = Math.round(projectIncome + infraIncome + subsidy - welfare - odaInterest);
   return {
@@ -158,6 +199,7 @@ export function settlementFor(
     infraIncome,
     subsidy,
     welfare,
+    welfareFactor: wf.factor,
     odaInterest,
     balanced,
     reformed,
@@ -170,6 +212,18 @@ export function odaInterestOf(s: GameState, id: PlayerId): number {
   return (s.loans ?? [])
     .filter((l) => l.oda && l.borrower === id)
     .reduce((a, l) => a + Math.ceil((l.principal * XHCN.odaRatePct) / 100), 0);
+}
+
+/**
+ * Tiền nhận khi bán lại một ô cho Trung Ương: 50% giá ô + 50% tiền đã nâng cấp.
+ * Ô đang thế chấp: tiền thế chấp đã nhận coi như tiền bán (nhận 0).
+ */
+export function sellValue(s: GameState, pos: number): number {
+  const st = s.properties[pos];
+  if (!st || st.mortgaged) return 0;
+  const price = ownable(pos).price;
+  const upgrades = isProjectPos(pos) ? st.houses * upgradeCost(pos) : 0;
+  return Math.round((price + upgrades) * XHCN.sellShare);
 }
 
 /** Dự báo kỳ quyết toán tới */

@@ -27,12 +27,14 @@ export const CASINO_NAMES = {
 } as const;
 
 /** Câu nhật ký tiếng Việt cho một sự kiện. null = không cần ghi. */
-/** Cờ XHCN: đổi tên gọi của Cờ Tỷ Phú sang tên gọi của chế độ (Tạm Giữ → Thanh Tra…) */
+/** Cờ Chủ tịch: đổi tên gọi của Cờ Tỷ Phú sang tên gọi của chế độ (Tạm Giữ → Thanh Tra…) */
 const XHCN_WORDS: [RegExp, string][] = [
   [/Phòng Tạm Giữ/g, 'Thanh Tra'],
   [/tạm giữ/g, 'Thanh Tra'],
   [/Thẻ Bảo Lãnh/g, 'thẻ Miễn kiểm điểm'],
   [/\(tiền thuê\)/g, '(phí ghé thăm)'],
+  [/Ngân hàng/g, 'Trung Ương'],
+  [/ngân hàng/g, 'Trung Ương'],
 ];
 
 export function describeEvent(
@@ -56,7 +58,7 @@ function describeEventRaw(
     id === 'bank' ? 'Ngân hàng' : (s.players.find((p) => p.id === id)?.name ?? '?');
   const free = s.rules?.mode === 'freestyle';
   const xhcn = s.rules?.mode === 'xhcn';
-  // Cờ XHCN: số tiền là tỷ đồng
+  // Cờ Chủ tịch: số tiền là tỷ đồng
   const formatMoney = xhcn ? formatTy : formatTrieu;
   const sq = (i: number) =>
     xhcn
@@ -264,6 +266,8 @@ function describeEventRaw(
       if (xhcn && ev.lender === 'bank')
         return `🌐 ${name(ev.borrower)} vay vốn ODA ${formatMoney(ev.amount)}: lãi ${XHCN.odaRatePct}% mỗi kỳ quyết toán, cam kết thêm ít nhất 1 ô dự án hoặc hạ tầng trong ${XHCN.odaCommitSettlements} kỳ`;
       return `${name(ev.borrower)} vay ${name(ev.lender)} ${formatMoney(ev.amount)}, trả ${formatMoney(ev.repay)} trong ${ev.turns} lượt`;
+    case 'projectSold':
+      return `🏷️ ${name(ev.playerId)} bán lại ${sq(ev.pos)} cho Trung Ương${ev.amount ? `, nhận ${formatMoney(ev.amount)}` : ' (đang thế chấp, không nhận thêm tiền)'}`;
     case 'odaCommitMet':
       return `🌐 ${name(ev.playerId)} đã có thêm ô: đạt cam kết ODA`;
     case 'odaRecalled':
