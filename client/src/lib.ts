@@ -231,10 +231,10 @@ export function squareName(game: GameState | null | undefined, pos: number, shor
  * Ô công ty (METUB, EVN…) giữ logo thật nên trả null.
  */
 export function tileIconUrl(game: GameState | null | undefined, pos: number): string | null {
-  // Cờ Chủ tịch: dùng biểu tượng emoji của từng ô (xhcnSquare(pos).icon)
-  if (isXhcnGame(game)) return null;
   const ck = game ? casinoKindAt(game, pos) : null;
   if (ck) return `/tiles/casino-${ck}.svg`;
+  // Cờ Chủ tịch: các ô khác dùng biểu tượng emoji (xhcnSquare(pos).icon)
+  if (isXhcnGame(game)) return null;
   if (pos === 20 && (game?.rules.mode === 'freestyle' || !!game?.rules.festivalSquare))
     return '/tiles/festival.svg';
   const sq = square(pos);

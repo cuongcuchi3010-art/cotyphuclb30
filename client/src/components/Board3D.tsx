@@ -17,6 +17,7 @@ import {
   type Square,
   type TokenId,
   xhcnSquare,
+  XHCN,
 } from '@cotyphu/shared';
 import { useStore } from '../store';
 import {
@@ -145,7 +146,10 @@ function tileLook(
   }
   const price = 'price' in sq ? sq.price : null;
   let bottom = '';
-  if (sq.kind === 'tax')
+  if (sq.kind === 'tax' && isXhcnGame(game))
+    bottom =
+      i === 38 ? `Nộp ${formatMoney(XHCN.disasterFund)}` : `Nộp ${XHCN.taxShare * 100}% tiền`;
+  else if (sq.kind === 'tax')
     bottom = `Trả ${formatMoney(sq.amount * (free ? (game?.rules.feeMult ?? 2) : 1))}`;
   else if (price !== null && !ck) {
     if (st?.owner && game && !st.mortgaged)
