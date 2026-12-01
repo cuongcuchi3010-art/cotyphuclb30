@@ -26,9 +26,9 @@ export const XHCN = {
   welfare: 150,
   /** Hệ số tăng an sinh mỗi kỳ theo số người chơi lúc đầu ván: 2–3 người 1; 4–6 người 0,5 */
   welfareStepByPlayers: { 2: 1, 3: 1, 4: 0.5, 5: 0.5, 6: 0.5 } as Record<number, number>,
-  /** Hệ số quy mô: +5% mỗi dự án, +4% mỗi cấp nâng cấp */
-  welfarePerProject: 0.03,
-  welfarePerLevel: 0.02,
+  /** Hệ số quy mô: +10% mỗi dự án, +7% mỗi cấp nâng cấp */
+  welfarePerProject: 0.1,
+  welfarePerLevel: 0.07,
   /** Hệ số cân đối: 3 ngành bằng nhau → ×0,6; lệch thì +15% cho mỗi dự án chênh (ngành nhiều nhất − ít nhất) */
   welfareBalanced: 0.6,
   welfarePerGap: 0.08,

@@ -108,13 +108,13 @@ describe('Cờ Chủ tịch: quyết toán', () => {
     expect(plan.projectBase).toBe(60);
     expect(plan.projectIncome).toBe(90);
     expect(plan.infraIncome).toBe(40);
-    // 3 dự án 1/1/1: hệ số an sinh (1 + 3 × 3%) × 0,6 ≈ 0,65 → kỳ 2: 150 × 2 × 0,65 = 195
-    expect(plan.welfareFactor).toBe(0.65);
-    expect(plan.net).toBe(90 + 40 + 150 - 195);
+    // 3 dự án 1/1/1: hệ số an sinh (1 + 3 × 10%) × 0,6 = 0,78 → kỳ 2: 150 × 2 × 0,78 = 234
+    expect(plan.welfareFactor).toBe(0.78);
+    expect(plan.net).toBe(90 + 40 + 150 - 234);
     const reform = settlementFor(s, p, 2, true);
     expect(reform.projectIncome).toBeCloseTo(144);
     expect(reform.subsidy).toBe(0);
-    expect(reform.net).toBe(144 + 40 - 195);
+    expect(reform.net).toBe(144 + 40 - 234);
   });
 
   it('hệ số an sinh: tăng theo số dự án, cấp nâng cấp và độ lệch ngành; cân đối thì giảm mạnh', () => {
@@ -122,14 +122,14 @@ describe('Cờ Chủ tịch: quyết toán', () => {
     expect(welfareFactor(s, 'p1').factor).toBe(1); // chưa có dự án
     own(s, 'p1', 1, 3, 6); // NN, NN, CN: lệch 2 (KT = 0)
     expect(welfareFactor(s, 'p1')).toMatchObject({ projects: 3, gap: 2 });
-    // (1 + 3 × 3%) × (1 + 2 × 8%) ≈ 1,26
-    expect(welfareFactor(s, 'p1').factor).toBe(1.26);
+    // (1 + 3 × 10%) × (1 + 2 × 8%) ≈ 1,51
+    expect(welfareFactor(s, 'p1').factor).toBe(1.51);
     own(s, 'p1', 11, 13, 8); // thêm KT, KT, CN → 2/2/2 cân đối
     const w = welfareFactor(s, 'p1');
     expect(w.gap).toBe(0);
-    expect(w.factor).toBe(0.71); // (1 + 6 × 3%) × 0,6
+    expect(w.factor).toBe(0.96); // (1 + 6 × 10%) × 0,6
     s.properties[1]!.houses = 3; // nâng cấp → tăng quy mô
-    expect(welfareFactor(s, 'p1').factor).toBe(0.74); // (1 + 18% + 3 × 2%) × 0,6
+    expect(welfareFactor(s, 'p1').factor).toBe(1.09); // (1 + 60% + 3 × 7%) × 0,6
   });
 
   it('nextSettlement dùng số kỳ tiếp theo', () => {
@@ -146,7 +146,7 @@ describe('Cờ Chủ tịch: quyết toán', () => {
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 3])); // 36 → 1 (dự án của mình)
     const p = pl(s, 'p1');
     expect(p.settlements).toBe(1);
-    expect(p.cash).toBe(1500 + 90 + 150 - 98); // an sinh 150 × 0,65 ≈ 98
+    expect(p.cash).toBe(1500 + 90 + 150 - 117); // an sinh 150 × 0,78 = 117
   });
 
   it('quyết toán âm thành nợ ngân hàng, thiếu tiền thì vào Gom tiền', () => {

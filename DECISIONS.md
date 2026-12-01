@@ -445,3 +445,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 ## Cờ Chủ tịch: ô 20 thành Dự Án Trọng Điểm
 - Ô Hội Nghị Thi Đua (thưởng 150 khi đủ 3 ngành) đổi thành **Dự Án Trọng Điểm**, dùng lại đúng cơ chế Lễ Hội: dừng ở đây thì chọn 1 ô của mình, phí ghé thăm ×2–×4 ngẫu nhiên; tối đa `maxFestivals` ô cùng lúc, quá thì ô cũ nhất hết hiệu lực.
 - Bỏ `XHCN.emulationBonus`. Đủ 3 ngành vẫn được thu nhập dự án ×1,5.
+
+## Cờ Chủ tịch: hệ số quy mô an sinh mạnh hơn
+- Mỗi dự án +10% an sinh (trước 3%), mỗi cấp nâng cấp +7% (trước 2%). Theo yêu cầu người chơi.
+- Mô phỏng bot (40 ván): 4 tỉnh còn ~37 vòng (trước ~93), 2 tỉnh ~23, 6 tỉnh ~36.
