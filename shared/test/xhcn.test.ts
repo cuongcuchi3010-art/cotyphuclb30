@@ -410,12 +410,12 @@ describe('Cờ Chủ tịch: bán lại dự án cho Trung Ương', () => {
 });
 
 describe('Cờ Chủ tịch: hệ số kỳ của an sinh theo số người chơi', () => {
-  it('2–3 người: +1 mỗi kỳ; 4–5 người: +0,5; 6 người: +0,3', () => {
+  it('2–3 người: +1 mỗi kỳ; 4–6 người: +0,5', () => {
     expect(periodFactor(xg(2), 3)).toBe(3);
     expect(periodFactor(xg(3), 3)).toBe(3);
     expect(periodFactor(xg(4), 3)).toBe(2);
     expect(periodFactor(xg(5), 2)).toBe(1.5);
-    expect(periodFactor(xg(6), 3)).toBe(1.6);
+    expect(periodFactor(xg(6), 3)).toBe(2);
     const s = xg(4);
     expect(settlementFor(s, pl(s, 'p1'), 2).welfare).toBe(225); // 150 × 1,5 (chưa có dự án)
   });
