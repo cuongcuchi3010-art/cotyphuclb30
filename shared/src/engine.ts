@@ -346,7 +346,8 @@ export interface RentContext {
 
 /** Tiền thuê khi dừng ở ô `pos` (0 nếu chưa có chủ / đang thế chấp) */
 export function rentFor(s: GameState, pos: number, ctx: RentContext): number {
-  if (isXhcn(s)) return xhcnFee(s, pos);
+  // Cờ Chủ tịch: Dự Án Trọng Điểm nhân phí ghé thăm như Lễ Hội
+  if (isXhcn(s)) return xhcnFee(s, pos) * festivalMult(s, pos);
   const base = baseRent(s, pos, ctx);
   return Math.round(base * rentMultOf(s)) * festivalMult(s, pos);
 }
@@ -1093,14 +1094,14 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
 // Thẻ bài
 // ---------------------------------------------------------------------------
 
-/** Cờ Chủ tịch: ô 4 (nộp 10% tiền mặt), ô 38 (Quỹ Thiên Tai), ô 20 (Hội Nghị Thi Đua) */
+/** Cờ Chủ tịch: ô 4 (nộp 10% tiền mặt), ô 38 (Quỹ Thiên Tai), ô 20 (Dự Án Trọng Điểm) */
 function xhcnSpecialSquare(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
   if (pos === PARKING_INDEX) {
-    if (isBalanced(s, p.id)) {
-      p.cash += XHCN.emulationBonus;
-      c.ev.push({ t: 'collect', playerId: p.id, amount: XHCN.emulationBonus, reason: 'emulation' });
-    }
+    // Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×4 (như Lễ Hội)
+    if (festivalTargets(s, p.id).length === 0) return;
+    s.phase = { kind: 'cardChoice', choice: 'festival' };
+    c.ev.push({ t: 'choosing', playerId: p.id, choice: 'festival' });
     return;
   }
   const amount =

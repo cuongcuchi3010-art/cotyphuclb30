@@ -19,6 +19,8 @@ import {
   welfareFactor,
   upgradeCost,
   xhcnFee,
+  festivalMult,
+  rentFor,
   OWNABLE_INDICES,
   ownable,
 } from '../src/index.js';
@@ -202,17 +204,20 @@ describe('Cờ Chủ tịch: dừng ô', () => {
     expect(pl(t, 'p1').cash).toBe(1400);
   });
 
-  it('Hội Nghị Thi Đua: đủ 3 ngành thì nhận 150', () => {
+  it('Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×4', () => {
     let s = xg();
-    own(s, 'p1', 1, 6, 11);
+    own(s, 'p1', 6);
     pl(s, 'p1').position = 16;
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // → 20
-    expect(pl(s, 'p1').cash).toBe(1650);
+    expect(s.phase).toEqual({ kind: 'cardChoice', choice: 'festival' });
+    ({ state: s } = act(s, 'p1', { type: 'chooseFestival', pos: 6 }, [3]));
+    expect(festivalMult(s, 6)).toBe(3);
+    expect(rentFor(s, 6, { diceTotal: 7 })).toBe(xhcnFee(s, 6) * 3);
+    // Chưa có ô nào thì không có gì để chọn
     let t = xg();
-    own(t, 'p1', 1, 6);
     pl(t, 'p1').position = 16;
     ({ state: t } = act(t, 'p1', { type: 'roll' }, [1, 3]));
-    expect(pl(t, 'p1').cash).toBe(1500);
+    expect(t.phase.kind).not.toBe('cardChoice');
   });
 });
 

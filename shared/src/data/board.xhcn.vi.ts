@@ -66,7 +66,7 @@ export const XHCN_SQUARES: Record<number, XhcnSquare> = {
   17: { name: 'Chỉ Thị Trung Ương', short: 'Chỉ Thị', icon: '📜' },
   18: p('Vùng Nuôi Thuỷ Sản', 'NN', 100, '🐟', 'Thuỷ Sản'),
   19: p('Công Trình Thuỷ Lợi', 'NN', 100, '💧', 'Thuỷ Lợi'),
-  20: { name: 'Hội Nghị Thi Đua', short: 'Thi Đua', icon: '🏆' },
+  20: { name: 'Dự Án Trọng Điểm', short: 'Trọng Điểm', icon: '🎯' },
   21: p('Khu Công Nghiệp', 'CN', 150, '🏭'),
   22: { name: 'Biến Động', icon: '⚡' },
   23: p('Nhà Máy Đóng Tàu', 'CN', 150, '🚢', 'Đóng Tàu'),

@@ -325,14 +325,21 @@ export function XhcnRules({ rules }: { rules: Rules }) {
             máy rất tốn.
           </li>
         </ul>
-        <p className="mt-1">Âm thì phải trả cho ngân hàng; thiếu tiền thì gom tiền như thường.</p>
+        <p className="mt-1">Âm thì phải nộp Trung Ương; thiếu tiền thì gom tiền như thường.</p>
       </div>
       <div className={box}>
         <b>3. Đủ 3 ngành</b>
         <p className="mt-1">
           Có ít nhất 1 dự án (không thế chấp) ở mỗi ngành Công nghiệp, Nông nghiệp, Kinh tế thì{' '}
-          <b>thu nhập dự án ×1,5</b> và được thưởng {formatMoney(XHCN.emulationBonus)} khi dừng ở
-          Hội Nghị Thi Đua.
+          <b>thu nhập dự án ×1,5</b>.
+        </p>
+      </div>
+      <div className={box}>
+        <b>Dự Án Trọng Điểm (ô 20)</b>
+        <p className="mt-1">
+          Dừng ở đây thì chọn 1 ô của mình làm Dự Án Trọng Điểm: phí ghé thăm của ô đó nhân ngẫu
+          nhiên ×2 đến ×4 (như Lễ Hội). Bàn có tối đa {rules.maxFestivals ?? 3} dự án trọng điểm
+          cùng lúc; quá thì dự án cũ nhất hết hiệu lực.
         </p>
       </div>
       <div className={box}>

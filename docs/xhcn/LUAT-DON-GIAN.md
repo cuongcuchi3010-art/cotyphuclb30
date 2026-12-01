@@ -20,7 +20,7 @@ Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
 5. **Tự Chủ Tài Chính**: hành động `reform` trong lượt mình, trước khi tung (pha `awaitRoll`). Tốn 200 tỷ, một lần, không quay lại.
 6. **Thiếu tiền**: Gom tiền như cũ: bán cấp (nhận 50% giá nâng) và thế chấp (50% giá). Cộng lại đúng 50% vốn đã bỏ vào,
    giống "bán cho Trung ương" ở bản độc lập. Vẫn thiếu thì sụp đổ; phá sản luôn kiểu `bankBuyout` (ô về trống).
-7. Ô 4: nộp 10% tiền mặt. Ô 38: nộp 100. Ô 20 Hội Nghị Thi Đua: đủ 3 ngành thì nhận 150. Thanh Tra như Tạm Giữ.
+7. Ô 4: nộp 10% tiền mặt. Ô 38: nộp 100. Ô 20 Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×4 ngẫu nhiên (như Lễ Hội; tối đa 3 ô cùng lúc, quá thì ô cũ nhất hết). Thanh Tra như Tạm Giữ.
 8. Thẻ: 16 Chỉ Thị Trung Ương (ô 2, 17, 33) + 16 Biến Động (ô 7, 22, 36), nội dung ghi rõ số tiền.
 
 Mô phỏng bản độc lập (bot, 300–400 ván): ván 4 tỉnh khoảng 37 vòng; một tỉnh Tự Chủ Tài Chính trong 4 tỉnh thắng ~26%.

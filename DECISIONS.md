@@ -441,3 +441,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Bán lại ô cho Trung Ương (`sellProject`): nhận 50% giá ô + 50% tiền đã nâng cấp (ô thế chấp nhận 0), ô về trống; nút trên thẻ ô, dùng được trong lượt hoặc khi gom tiền.
 - Chủ nợ "bank" ở Cờ Chủ tịch hiện là "Trung Ương" (giao diện + nhật ký). PROTOCOL_VERSION = 5.
 - X-Kỳ — Hệ số kỳ của chi an sinh theo số người chơi lúc đầu ván (`periodFactor`): 1 + bước × (k − 1), bước = 1 (2–3 người), 0,5 (4–6 người; 6 người sửa từ 0,3 thành 0,5). Chi an sinh = 150 × hệ số kỳ × hệ số quy mô/cân đối. Mô phỏng bot: 2 tỉnh ~28 vòng, 4 tỉnh ~93 vòng, 6 tỉnh ~213 vòng (ván đông người thường dừng bằng giới hạn thời gian).
+
+## Cờ Chủ tịch: ô 20 thành Dự Án Trọng Điểm
+- Ô Hội Nghị Thi Đua (thưởng 150 khi đủ 3 ngành) đổi thành **Dự Án Trọng Điểm**, dùng lại đúng cơ chế Lễ Hội: dừng ở đây thì chọn 1 ô của mình, phí ghé thăm ×2–×4 ngẫu nhiên; tối đa `maxFestivals` ô cùng lúc, quá thì ô cũ nhất hết hiệu lực.
+- Bỏ `XHCN.emulationBonus`. Đủ 3 ngành vẫn được thu nhập dự án ×1,5.

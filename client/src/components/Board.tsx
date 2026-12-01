@@ -294,7 +294,7 @@ const FESTIVAL_CORNER = { bg: 'linear-gradient(135deg,#FFE3F1,#FFC4E1)', fg: '#B
 const XHCN_CORNER_SUB: Record<number, string> = {
   0: 'Quyết toán',
   10: 'Chỉ ghé thăm',
-  20: 'Đủ 3 ngành +150',
+  20: 'Phí ghé thăm ×2–×4',
   30: 'Vào Thanh Tra',
 };
 

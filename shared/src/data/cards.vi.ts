@@ -422,7 +422,7 @@ export const XHCN_CHEST_CARDS: readonly Card[] = [
   x(
     'xc16',
     'chest',
-    'Dự Hội Nghị Thi Đua: đi tới ô Hội Nghị Thi Đua (qua Kho Bạc thì quyết toán).',
+    'Giao Dự Án Trọng Điểm: đi tới ô Dự Án Trọng Điểm (qua Kho Bạc thì quyết toán).',
     {
       type: 'moveTo',
       to: 20,

@@ -147,6 +147,11 @@ function describeEventRaw(
     case 'propertyWon':
       return `🍀 ${name(ev.playerId)} trúng thưởng ô ${sq(ev.pos)}`;
     case 'festival':
+      if (xhcn)
+        return (
+          `🎯 ${name(ev.playerId)} chọn ${sq(ev.pos)} làm Dự Án Trọng Điểm: phí ghé thăm ×${ev.mult ?? 2}!` +
+          (ev.ended?.length ? ` ${ev.ended.map(sq).join(', ')} hết là dự án trọng điểm.` : '')
+        );
       return (
         `🎉 ${name(ev.playerId)} tổ chức Lễ hội ở ${sq(ev.pos)}: tiền thuê ×${ev.mult ?? 2}!` +
         (ev.ended?.length ? ` Lễ hội ở ${ev.ended.map(sq).join(', ')} kết thúc.` : '')

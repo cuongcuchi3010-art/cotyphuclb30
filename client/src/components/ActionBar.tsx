@@ -51,7 +51,9 @@ export function ActionBar() {
               ph.choice === 'demolish'
                 ? S.choice.demolishHint
                 : ph.choice === 'festival'
-                  ? S.choice.festivalHint(maxFestivals(game))
+                  ? (game.rules.mode === 'xhcn' ? S.choice.projectHint : S.choice.festivalHint)(
+                      maxFestivals(game),
+                    )
                   : ph.choice === 'swap'
                     ? S.choice.swapHint
                     : ph.choice === 'teleport'

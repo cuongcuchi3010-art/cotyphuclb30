@@ -647,11 +647,14 @@ function CardChoicePrompt() {
   }
   if (ph.choice === 'festival') {
     const targets = festivalTargets(game, me);
+    const xh = game.rules.mode === 'xhcn';
     return (
       <Modal open>
-        <div className="text-center text-lg font-bold">{S.choice.festivalTitle}</div>
+        <div className="text-center text-lg font-bold">
+          {xh ? S.choice.projectTitle : S.choice.festivalTitle}
+        </div>
         <div className="mb-3 text-center text-sm text-gray-500">
-          {S.choice.festivalHint(maxFestivals(game))}
+          {(xh ? S.choice.projectHint : S.choice.festivalHint)(maxFestivals(game))}
         </div>
         <div className="max-h-[50vh] space-y-1.5 overflow-y-auto">
           {targets.map((pos) => {

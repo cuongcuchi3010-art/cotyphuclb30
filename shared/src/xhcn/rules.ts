@@ -49,8 +49,6 @@ export const XHCN = {
   taxShare: 0.1,
   /** Ô 38 */
   disasterFund: 100,
-  /** Ô 20, khi đủ 3 ngành */
-  emulationBonus: 150,
   /** Giới hạn thời gian ván mặc định (phút) */
   timeLimitMinutes: 60 as const,
 } as const;
