@@ -72,6 +72,7 @@ export const playerActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('casinoPass') }),
   z.object({ type: z.literal('casinoRoll') }),
   z.object({ type: z.literal('sellProject'), pos }),
+  z.object({ type: z.literal('setTax'), level: z.enum(['low', 'mid', 'high']) }),
   z.object({ type: z.literal('quizJoin') }),
   z.object({ type: z.literal('quizPass') }),
   z.object({

@@ -16,7 +16,7 @@ import {
   totalOwed,
 } from './engine.js';
 import { XHCN, botReformAt, isXhcn, sectorCounts, sectorOf } from './xhcn/rules.js';
-import type { GameState, PlayerId, Rng } from './types.js';
+import type { GameState, PlayerId, Rng, TaxLevel } from './types.js';
 
 export interface Plan {
   by: Actor;
@@ -90,6 +90,15 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
         me.cash - XHCN.reformCost >= BOT_RESERVE
       )
         return { by: botId, action: { type: 'reform' } };
+      // Cờ Chủ tịch: thiếu tiền thì thuế cao (không quá 1 kỳ liền), đang mở rộng thì thuế thấp
+      if (xhcn && !s.rolled) {
+        const c = sectorCounts(s, botId);
+        const projects = c.CN + c.NN + c.KT;
+        let want: TaxLevel = me.cash < 300 ? 'high' : projects < 6 ? 'low' : 'mid';
+        if (want === 'high' && (me.taxHighStreak ?? 0) >= 1) want = 'mid';
+        if ((me.taxNext ?? me.tax ?? 'mid') !== want)
+          return { by: botId, action: { type: 'setTax', level: want } };
+      }
       return { by: botId, action: { type: 'roll' } };
     case 'awaitBuy': {
       const price = ownable(ph.pos).price;

@@ -26,6 +26,9 @@ export const CASINO_NAMES = {
   quiz: 'Đấu Trí',
 } as const;
 
+/** Tên mức thuế (Cờ Chủ tịch) */
+export const TAX_NAMES = { low: 'Thấp', mid: 'Vừa', high: 'Cao' } as const;
+
 /** Câu nhật ký tiếng Việt cho một sự kiện. null = không cần ghi. */
 /** Cờ Chủ tịch: đổi tên gọi của Cờ Tỷ Phú sang tên gọi của chế độ (Tạm Giữ → Thanh Tra…) */
 const XHCN_WORDS: [RegExp, string][] = [
@@ -110,7 +113,7 @@ function describeEventRaw(
         ? `${name(ev.playerId)} ôm trọn Hũ tiền Cà Phê: ${formatMoney(ev.amount)}!`
         : `${name(ev.playerId)} nhận ${formatMoney(ev.amount)}`;
     case 'settlement':
-      return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}${ev.odaInterest ? ` (đã trừ lãi ODA ${formatMoney(ev.odaInterest)})` : ''}`;
+      return `🏛️ ${name(ev.playerId)} quyết toán kỳ ${ev.k}${ev.tax && ev.tax !== 'mid' ? ` (thuế ${TAX_NAMES[ev.tax]}${ev.unrest ? ', dân bất bình' : ''})` : ''}: ${ev.net >= 0 ? '+' : ''}${formatMoney(ev.net)}${ev.odaInterest ? ` (đã trừ lãi ODA ${formatMoney(ev.odaInterest)})` : ''}`;
     case 'reform':
       return `🚀 ${name(ev.playerId)} chuyển sang Tự Chủ Tài Chính (${formatMoney(ev.cost)}): thu nhập dự án ×1,6, không còn trợ cấp`;
     case 'card':
@@ -266,6 +269,8 @@ function describeEventRaw(
       if (xhcn && ev.lender === 'bank')
         return `🌐 ${name(ev.borrower)} vay vốn ODA ${formatMoney(ev.amount)}: lãi ${XHCN.odaRatePct}% mỗi kỳ quyết toán, cam kết thêm ít nhất 1 ô dự án hoặc hạ tầng trong ${XHCN.odaCommitSettlements} kỳ`;
       return `${name(ev.borrower)} vay ${name(ev.lender)} ${formatMoney(ev.amount)}, trả ${formatMoney(ev.repay)} trong ${ev.turns} lượt`;
+    case 'taxSet':
+      return `🧾 ${name(ev.playerId)} chọn mức thuế ${TAX_NAMES[ev.level]} cho kỳ sau`;
     case 'projectSold':
       return `🏷️ ${name(ev.playerId)} bán lại ${sq(ev.pos)} cho Trung Ương${ev.amount ? `, nhận ${formatMoney(ev.amount)}` : ' (đang thế chấp, không nhận thêm tiền)'}`;
     case 'odaCommitMet':

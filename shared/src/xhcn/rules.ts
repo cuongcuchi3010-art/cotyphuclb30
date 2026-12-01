@@ -10,7 +10,7 @@ import {
   xhcnSquare,
   type Sector,
 } from '../data/board.xhcn.vi.js';
-import type { GameState, PlayerId, PlayerState } from '../types.js';
+import type { GameState, PlayerId, PlayerState, TaxLevel } from '../types.js';
 
 export const XHCN = {
   startingCash: 1500,
@@ -30,6 +30,16 @@ export const XHCN = {
   /** Hệ số cân đối: 3 ngành bằng nhau → ×0,6; lệch thì +15% cho mỗi dự án chênh (ngành nhiều nhất − ít nhất) */
   welfareBalanced: 0.6,
   welfarePerGap: 0.08,
+  /**
+   * Mức thuế của tỉnh: nhân thu nhập dự án, phí ghé thăm, chi an sinh, giá nâng cấp.
+   * Giữ thuế cao từ kỳ thứ 2 liên tiếp: chi an sinh dùng hệ số "dân bất bình" thay cho hệ số thuế cao.
+   */
+  tax: {
+    low: { income: 0.8, fee: 0.8, welfare: 0.85, upgrade: 0.8 },
+    mid: { income: 1, fee: 1, welfare: 1, upgrade: 1 },
+    high: { income: 1.25, fee: 1.2, welfare: 1.2, upgrade: 1.2 },
+  },
+  taxUnrestWelfare: 1.35,
   /** Bán dự án cho Trung Ương: nhận % giá dự án (cộng % tiền đã nâng cấp) */
   sellShare: 0.5,
   /** Vốn vay ODA: lãi mỗi kỳ quyết toán (% tiền gốc) */
@@ -150,8 +160,28 @@ export function activeInfraCount(s: GameState, id: PlayerId): number {
 export function xhcnFee(s: GameState, pos: number): number {
   const st = s.properties[pos];
   if (!st?.owner || st.mortgaged) return 0;
-  if (isInfraPos(pos)) return XHCN.infraFeePer * activeInfraCount(s, st.owner);
-  return feeAt(pos, st.houses);
+  const base = isInfraPos(pos)
+    ? XHCN.infraFeePer * activeInfraCount(s, st.owner)
+    : feeAt(pos, st.houses);
+  return Math.round(base * XHCN.tax[taxOf(s, st.owner)].fee);
+}
+
+/** Mức thuế đang áp dụng của tỉnh */
+export function taxOf(s: GameState, id: PlayerId): TaxLevel {
+  return s.players.find((p) => p.id === id)?.tax ?? 'mid';
+}
+
+/** Giá nâng cấp dự án theo mức thuế của chủ ô */
+export function upgradeCostFor(s: GameState, pos: number): number {
+  const owner = s.properties[pos]?.owner;
+  return Math.round(upgradeCost(pos) * (owner ? XHCN.tax[taxOf(s, owner)].upgrade : 1));
+}
+
+/** Hệ số an sinh theo thuế (giữ thuế cao từ kỳ thứ 2 liên tiếp: dân bất bình) */
+export function taxWelfareMult(p: PlayerState): number {
+  const t = p.tax ?? 'mid';
+  if (t === 'high' && (p.taxHighStreak ?? 0) >= 1) return XHCN.taxUnrestWelfare;
+  return XHCN.tax[t].welfare;
 }
 
 export interface Settlement {
@@ -166,6 +196,11 @@ export interface Settlement {
   welfare: number;
   /** Hệ số an sinh (quy mô × cân đối) */
   welfareFactor: number;
+  /** Mức thuế kỳ này và hệ số an sinh theo thuế */
+  tax: TaxLevel;
+  taxWelfare: number;
+  /** Giữ thuế cao kỳ thứ 2 liên tiếp trở đi */
+  unrest: boolean;
   /** Lãi vốn vay ODA phải trả kỳ này */
   odaInterest: number;
   balanced: boolean;
@@ -184,12 +219,17 @@ export function settlementFor(
   for (const i of activeOwned(s, p.id, XHCN_PROJECTS))
     projectBase += incomeAt(i, s.properties[i]!.houses);
   const balanced = isBalanced(s, p.id);
+  const tax = p.tax ?? 'mid';
   const projectIncome =
-    projectBase * (balanced ? XHCN.balancedMult : 1) * (reformed ? XHCN.reformMult : 1);
+    projectBase *
+    (balanced ? XHCN.balancedMult : 1) *
+    (reformed ? XHCN.reformMult : 1) *
+    XHCN.tax[tax].income;
   const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
   const subsidy = reformed ? 0 : XHCN.subsidy;
   const wf = welfareFactor(s, p.id);
-  const welfare = Math.round(XHCN.welfare * k * wf.factor);
+  const taxWelfare = taxWelfareMult(p);
+  const welfare = Math.round(XHCN.welfare * k * wf.factor * taxWelfare);
   const odaInterest = odaInterestOf(s, p.id);
   const net = Math.round(projectIncome + infraIncome + subsidy - welfare - odaInterest);
   return {
@@ -200,6 +240,9 @@ export function settlementFor(
     subsidy,
     welfare,
     welfareFactor: wf.factor,
+    tax,
+    taxWelfare,
+    unrest: tax === 'high' && (p.taxHighStreak ?? 0) >= 1,
     odaInterest,
     balanced,
     reformed,

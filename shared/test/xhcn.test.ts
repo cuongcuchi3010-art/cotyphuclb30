@@ -17,6 +17,7 @@ import {
   settlementFor,
   welfareFactor,
   upgradeCost,
+  upgradeCostFor,
   xhcnFee,
   OWNABLE_INDICES,
   ownable,
@@ -405,5 +406,57 @@ describe('Cờ Chủ tịch: bán lại dự án cho Trung Ương', () => {
     const s = mkGame(2);
     own(s, 'p1', 1);
     expect(() => act(s, 'p1', { type: 'sellProject', pos: 1 })).toThrow('Cờ Chủ tịch');
+  });
+});
+
+describe('Cờ Chủ tịch: mức thuế', () => {
+  const settle = (s: ReturnType<typeof xg>) => {
+    pl(s, 'p1').position = 36;
+    s.phase = { kind: 'awaitRoll' };
+    s.rolled = false;
+    s.current = 0;
+    return act(s, 'p1', { type: 'roll' }, [1, 3]).state;
+  };
+
+  it('chọn thuế: chỉ có hiệu lực từ lần quyết toán sau', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'setTax', level: 'high' }));
+    expect(pl(s, 'p1').tax ?? 'mid').toBe('mid');
+    expect(pl(s, 'p1').taxNext).toBe('high');
+    s = settle(s);
+    expect(pl(s, 'p1').tax).toBe('high');
+    expect(() => act(mkGame(2), 'p1', { type: 'setTax', level: 'low' })).toThrow('Cờ Chủ tịch');
+  });
+
+  it('thuế nhân thu nhập dự án, phí ghé thăm, an sinh, giá nâng cấp', () => {
+    const s = xg();
+    own(s, 'p1', 1, 6, 11);
+    const p = pl(s, 'p1');
+    const mid = settlementFor(s, p, 1);
+    p.tax = 'high';
+    const high = settlementFor(s, p, 1);
+    expect(high.projectIncome).toBeCloseTo(mid.projectIncome * 1.25);
+    expect(high.welfare).toBe(Math.round(150 * mid.welfareFactor * 1.2));
+    expect(xhcnFee(s, 6)).toBe(Math.round(feeAt(6, 0) * 1.2));
+    expect(upgradeCostFor(s, 6)).toBe(Math.round(upgradeCost(6) * 1.2));
+    p.tax = 'low';
+    expect(settlementFor(s, p, 1).projectIncome).toBeCloseTo(mid.projectIncome * 0.8);
+    expect(upgradeCostFor(s, 6)).toBe(Math.round(upgradeCost(6) * 0.8));
+  });
+
+  it('giữ thuế cao kỳ thứ 2 liên tiếp: dân bất bình, an sinh ×1,35', () => {
+    let s = xg();
+    pl(s, 'p1').tax = 'high';
+    s = settle(s);
+    expect(pl(s, 'p1').taxHighStreak).toBe(1);
+    const r = settlementFor(s, pl(s, 'p1'), 2);
+    expect(r.unrest).toBe(true);
+    expect(r.taxWelfare).toBe(1.35);
+    ({ state: s } = act(s, 'p1', { type: 'setTax', level: 'mid' }));
+    s = settle(s);
+    expect(pl(s, 'p1').taxHighStreak).toBe(2);
+    expect(pl(s, 'p1').tax).toBe('mid');
+    s = settle(s);
+    expect(pl(s, 'p1').taxHighStreak).toBe(0);
   });
 });
