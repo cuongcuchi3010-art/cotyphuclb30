@@ -24,8 +24,8 @@ describe('Cờ Chủ tịch: mô phỏng', () => {
       `XHCN bot: 4 tỉnh ${m4} vòng (tỉnh đầu sụp ở vòng ${median(four.firstOut)}), 2 tỉnh ${median(two.rounds)}, 6 tỉnh ${median(six.rounds)}; tỉnh Tự Chủ Tài Chính thắng ${four.reformWins}/${four.wins}`,
     );
     expect(four.wins).toBe(games);
-    // An sinh tăng 1 mỗi kỳ ở mọi số người chơi; +10% mỗi dự án, +7% mỗi cấp nâng cấp
-    expect(m4).toBeGreaterThan(15);
-    expect(m4).toBeLessThan(250);
+    // An sinh 100 × kỳ × (1 + 10%/dự án + 7%/cấp): bot ~36 vòng ở 4 tỉnh, 2 và 6 tỉnh tương tự
+    expect(m4).toBeGreaterThan(25);
+    expect(m4).toBeLessThan(80);
   }, 300_000);
 });

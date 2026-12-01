@@ -450,3 +450,9 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Mỗi dự án +10% an sinh (trước 3%), mỗi cấp nâng cấp +7% (trước 2%). Theo yêu cầu người chơi.
 - Mô phỏng bot (40 ván): 4 tỉnh còn ~37 vòng (trước ~93), 2 tỉnh ~23, 6 tỉnh ~36.
 - Sau đó: hệ số kỳ của an sinh về +1 mỗi kỳ cho mọi số người chơi (bỏ 0,5 cho 4–6 người). Mô phỏng: 4 tỉnh ~26 vòng, 2 tỉnh ~23, 6 tỉnh ~28. Hạ ngưỡng sim tối thiểu 4 tỉnh xuống 15 vòng.
+
+## Cờ Chủ tịch: bỏ hệ số cân đối 3 ngành, cân bằng lại
+- Bỏ `welfareBalanced`/`welfarePerGap`: hệ số an sinh chỉ còn quy mô (1 + 10% × dự án + 7% × cấp nâng cấp).
+- Bỏ hệ số cân đối làm an sinh nặng hơn (ván 4 tỉnh ~26 vòng). Quét tham số bằng bot: an sinh gốc 150 → 100 cho 4 tỉnh ~36 vòng (tỉnh đầu sụp ~28), 2 tỉnh ~31–33, 6 tỉnh ~35 — đều nhau, vừa ván 60 phút. Giữ nguyên 10%/7%, trợ cấp 150, Tự Chủ 200/×1,6.
+- Bot: chưa đủ 3 ngành thì không mua thêm ngành đã có (thay luật "giữ cân đối").
+- Ngưỡng sim 4 tỉnh: 25–80 vòng.

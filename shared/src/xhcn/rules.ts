@@ -22,16 +22,13 @@ export const XHCN = {
   feeFactors: [0.1, 0.35, 0.7, 1.1],
   /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Tự Chủ Tài Chính) */
   subsidy: 150,
-  /** Chi an sinh = welfare × số thứ tự kỳ × hệ số quy mô × hệ số cân đối */
-  welfare: 150,
+  /** Chi an sinh = welfare × hệ số kỳ × hệ số quy mô */
+  welfare: 100,
   /** Hệ số tăng an sinh mỗi kỳ theo số người chơi lúc đầu ván: hiện tại mọi số người đều 1 */
   welfareStepByPlayers: { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } as Record<number, number>,
   /** Hệ số quy mô: +10% mỗi dự án, +7% mỗi cấp nâng cấp */
   welfarePerProject: 0.1,
   welfarePerLevel: 0.07,
-  /** Hệ số cân đối: 3 ngành bằng nhau → ×0,6; lệch thì +15% cho mỗi dự án chênh (ngành nhiều nhất − ít nhất) */
-  welfareBalanced: 0.6,
-  welfarePerGap: 0.08,
   /** Bán dự án cho Trung Ương: nhận % giá dự án (cộng % tiền đã nâng cấp) */
   sellShare: 0.5,
   /** Vốn vay ODA: lãi mỗi kỳ quyết toán (% tiền gốc) */
@@ -96,34 +93,20 @@ export function sectorCounts(s: GameState, id: PlayerId): Record<Sector, number>
   return out;
 }
 
-/**
- * Hệ số chi an sinh của tỉnh:
- * - quy mô: 1 + 5% × số dự án + 4% × tổng cấp nâng cấp (tỉnh càng to, bộ máy càng tốn);
- * - cân đối: 3 ngành có số dự án bằng nhau (≥ 1) → ×0,6; lệch thì × (1 + 15% × (ngành nhiều nhất − ngành ít nhất)).
- */
+/** Hệ số chi an sinh của tỉnh (quy mô): 1 + welfarePerProject × số dự án + welfarePerLevel × tổng cấp nâng cấp */
 export function welfareFactor(
   s: GameState,
   id: PlayerId,
 ): {
   factor: number;
-  size: number;
-  balance: number;
   projects: number;
   levels: number;
-  gap: number;
 } {
-  const c = sectorCounts(s, id);
-  const projects = c.CN + c.NN + c.KT;
-  const levels = activeOwned(s, id, XHCN_PROJECTS).reduce(
-    (a, i) => a + (s.properties[i]?.houses ?? 0),
-    0,
-  );
+  const own = activeOwned(s, id, XHCN_PROJECTS);
+  const projects = own.length;
+  const levels = own.reduce((a, i) => a + (s.properties[i]?.houses ?? 0), 0);
   const size = 1 + XHCN.welfarePerProject * projects + XHCN.welfarePerLevel * levels;
-  const vals = SECTORS.map((k) => c[k]);
-  const gap = Math.max(...vals) - Math.min(...vals);
-  const balance =
-    projects === 0 ? 1 : gap === 0 ? XHCN.welfareBalanced : 1 + XHCN.welfarePerGap * gap;
-  return { factor: Math.round(size * balance * 100) / 100, size, balance, projects, levels, gap };
+  return { factor: Math.round(size * 100) / 100, projects, levels };
 }
 
 /** Có đủ 3 ngành (mỗi ngành ít nhất 1 dự án không thế chấp) */
@@ -164,7 +147,7 @@ export interface Settlement {
   infraIncome: number;
   subsidy: number;
   welfare: number;
-  /** Hệ số an sinh (quy mô × cân đối) */
+  /** Hệ số an sinh (quy mô) */
   welfareFactor: number;
   /** Hệ số kỳ: 1 + bước × (k − 1), bước theo số người chơi */
   periodFactor: number;

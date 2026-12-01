@@ -318,10 +318,8 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           <li>
             − Chi an sinh = {XHCN.welfare} × hệ số kỳ × hệ số an sinh. Hệ số kỳ bắt đầu từ 1 và mỗi
             kỳ cộng thêm 1. Hệ số an sinh tăng {Math.round(XHCN.welfarePerProject * 100)}% mỗi dự án
-            và {Math.round(XHCN.welfarePerLevel * 100)}% mỗi cấp nâng cấp; 3 ngành lệch nhau thì
-            tăng thêm {Math.round(XHCN.welfarePerGap * 100)}% cho mỗi dự án chênh; 3 ngành bằng nhau
-            thì chỉ còn ×{String(XHCN.welfareBalanced).replace('.', ',')}. Tỉnh to mà lệch ngành thì
-            bộ máy rất tốn.
+            và {Math.round(XHCN.welfarePerLevel * 100)}% mỗi cấp nâng cấp: tỉnh càng to, bộ máy càng
+            tốn.
           </li>
         </ul>
         <p className="mt-1">Âm thì phải nộp Trung Ương; thiếu tiền thì gom tiền như thường.</p>

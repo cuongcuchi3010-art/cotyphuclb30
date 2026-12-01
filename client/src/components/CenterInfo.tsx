@@ -103,7 +103,7 @@ export function CenterInfo() {
         {game.rules.mode === 'xhcn' ? (
           <span>
             ⭐ Cờ Chủ tịch · an sinh {XHCN.welfare} tỷ × hệ số kỳ (+
-            {String(welfareStep(game)).replace('.', ',')}/kỳ) × quy mô, cân đối
+            {String(welfareStep(game)).replace('.', ',')}/kỳ) × quy mô
           </span>
         ) : game.rules.mode === 'freestyle' ? (
           <span>🎰 Freestyle · 🏠 không giới hạn</span>

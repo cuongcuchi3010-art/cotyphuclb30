@@ -149,7 +149,7 @@ export type GameEvent =
       infraIncome: number;
       subsidy: number;
       welfare: number;
-      /** Hệ số an sinh (quy mô × cân đối) */
+      /** Hệ số an sinh (quy mô) */
       welfareFactor?: number;
       /** Hệ số kỳ (theo số người chơi) */
       periodFactor?: number;

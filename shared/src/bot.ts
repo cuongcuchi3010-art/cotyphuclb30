@@ -93,11 +93,11 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
       return { by: botId, action: { type: 'roll' } };
     case 'awaitBuy': {
       const price = ownable(ph.pos).price;
-      // Cờ Chủ tịch: giữ 3 ngành cân đối (an sinh tăng khi lệch) — không mua ngành đã hơn ngành ít nhất 1 dự án
+      // Cờ Chủ tịch: ưu tiên đủ 3 ngành (thu nhập ×1,5) — chưa đủ thì không mua thêm ngành đã có
       const sec = xhcn ? sectorOf(ph.pos) : null;
       if (sec) {
         const c = sectorCounts(s, botId);
-        if (c[sec] - Math.min(c.CN, c.NN, c.KT) >= 1)
+        if (c[sec] > 0 && Math.min(c.CN, c.NN, c.KT) === 0)
           return { by: botId, action: { type: 'decline' } };
       }
       return {
