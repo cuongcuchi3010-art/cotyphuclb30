@@ -8,13 +8,13 @@ Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
 2. **Dự án** (24 ô, 8 mỗi ngành CN / NN / KT) và **hạ tầng** (4 ô 5, 15, 25, 35):
    - Ô trống: đầu tư theo giá trên ô (giá trùng bàn Cổ điển). Mặc định không đấu giá.
    - Ô dự án của mình: được nâng **1 cấp** mỗi lần dừng, tối đa cấp 3. Giá nâng = `houseCost` của ô cũ (ô 12, 28: 100).
-   - Ô của tỉnh khác: trả **phí** = giá × [0,10; 0,35; 0,70; 1,10] theo cấp. Hạ tầng: 25 × số hạ tầng chủ đang có. Ô thế chấp: miễn phí.
+   - Ô của tỉnh khác: trả **phí** = giá × [0,5; 1,5; 3; 4,5] theo cấp. Hạ tầng: 25 × số hạ tầng chủ đang có. Ô thế chấp: miễn phí.
 3. **Kho Bạc (ô 0)**: mỗi lần đi qua hoặc dừng ở đây (kể cả đi tới bằng thẻ), tỉnh quyết toán kỳ k (k tăng 1 mỗi lần):
    - Thu nhập dự án = Σ giá × [0,20; 0,40; 0,65; 0,90] theo cấp (dự án không thế chấp)
      × 1,5 nếu đủ 3 ngành × 1,6 nếu đã Tự Chủ Tài Chính.
    - \+ 40 × số hạ tầng (không thế chấp).
    - \+ trợ cấp Trung ương 150 (chỉ khi chưa Tự Chủ Tài Chính).
-   - − chi an sinh 100 × k × (1 + 10% × số dự án + 7% × tổng cấp nâng cấp).
+   - − chi an sinh 60 × k × (1 + 10% × số dự án + 7% × tổng cấp nâng cấp).
    - Dương thì cộng tiền. Âm thì thành khoản nợ ngân hàng (lý do `settlement`), thiếu thì vào Gom tiền.
 4. **Đủ 3 ngành**: có ít nhất 1 dự án không thế chấp ở mỗi ngành.
 5. **Tự Chủ Tài Chính**: hành động `reform` trong lượt mình, trước khi tung (pha `awaitRoll`). Tốn 200 tỷ, một lần, không quay lại.

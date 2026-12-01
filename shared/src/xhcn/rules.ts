@@ -19,11 +19,11 @@ export const XHCN = {
   /** Thu nhập mỗi kỳ = giá × hệ số theo cấp */
   incomeFactors: [0.2, 0.4, 0.65, 0.9],
   /** Phí ghé thăm = giá × hệ số theo cấp */
-  feeFactors: [0.1, 0.35, 0.7, 1.1],
+  feeFactors: [0.5, 1.5, 3, 4.5],
   /** Trợ cấp Trung ương mỗi kỳ (chỉ khi chưa Tự Chủ Tài Chính) */
   subsidy: 150,
   /** Chi an sinh = welfare × hệ số kỳ × hệ số quy mô */
-  welfare: 100,
+  welfare: 60,
   /** Hệ số tăng an sinh mỗi kỳ theo số người chơi lúc đầu ván: hiện tại mọi số người đều 1 */
   welfareStepByPlayers: { 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } as Record<number, number>,
   /** Hệ số quy mô: +10% mỗi dự án, +7% mỗi cấp nâng cấp */

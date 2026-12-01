@@ -67,14 +67,14 @@ describe('Cờ Chủ tịch: thu nhập, phí, đủ 3 ngành', () => {
   it('thu nhập và phí theo cấp', () => {
     // Ô 39 giá 400
     expect([0, 1, 2, 3].map((L) => incomeAt(39, L))).toEqual([80, 160, 260, 360]);
-    expect([0, 1, 2, 3].map((L) => feeAt(39, L))).toEqual([40, 140, 280, 440]);
+    expect([0, 1, 2, 3].map((L) => feeAt(39, L))).toEqual([200, 600, 1200, 1800]);
   });
 
   it('phí: dự án theo cấp, hạ tầng 25 × số hạ tầng, ô thế chấp miễn phí', () => {
     const s = xg();
     own(s, 'p1', 39, 5, 15);
     s.properties[39]!.houses = 2;
-    expect(xhcnFee(s, 39)).toBe(280);
+    expect(xhcnFee(s, 39)).toBe(1200);
     expect(xhcnFee(s, 5)).toBe(50);
     s.properties[15]!.mortgaged = true;
     expect(xhcnFee(s, 5)).toBe(25);
@@ -109,13 +109,13 @@ describe('Cờ Chủ tịch: quyết toán', () => {
     expect(plan.projectBase).toBe(60);
     expect(plan.projectIncome).toBe(90);
     expect(plan.infraIncome).toBe(40);
-    // 3 dự án: hệ số an sinh 1 + 3 × 10% = 1,3 → kỳ 2: 100 × 2 × 1,3 = 260
+    // 3 dự án: hệ số an sinh 1 + 3 × 10% = 1,3 → kỳ 2: 60 × 2 × 1,3 = 156
     expect(plan.welfareFactor).toBe(1.3);
-    expect(plan.net).toBe(90 + 40 + 150 - 260);
+    expect(plan.net).toBe(90 + 40 + 150 - 156);
     const reform = settlementFor(s, p, 2, true);
     expect(reform.projectIncome).toBeCloseTo(144);
     expect(reform.subsidy).toBe(0);
-    expect(reform.net).toBe(144 + 40 - 260);
+    expect(reform.net).toBe(144 + 40 - 156);
   });
 
   it('hệ số an sinh: +10% mỗi dự án, +7% mỗi cấp nâng cấp (không xét cân đối ngành)', () => {
@@ -143,16 +143,16 @@ describe('Cờ Chủ tịch: quyết toán', () => {
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 3])); // 36 → 1 (dự án của mình)
     const p = pl(s, 'p1');
     expect(p.settlements).toBe(1);
-    expect(p.cash).toBe(1500 + 90 + 150 - 130); // an sinh 100 × 1,3 = 130
+    expect(p.cash).toBe(1500 + 90 + 150 - 78); // an sinh 60 × 1,3 = 78
   });
 
   it('quyết toán âm thành nợ ngân hàng, thiếu tiền thì vào Gom tiền', () => {
     let s = xg();
     const p0 = pl(s, 'p1');
     Object.assign(p0, { position: 36, settlements: 4, cash: 100 });
-    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // 36 → 0, kỳ 5: 150 − 500 = −350
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // 36 → 0, kỳ 5: 150 − 300 = −150
     expect(s.phase).toEqual({ kind: 'raiseFunds', debtor: 'p1' });
-    expect(s.debts[0]).toMatchObject({ to: 'bank', amount: 350, reason: 'settlement' });
+    expect(s.debts[0]).toMatchObject({ to: 'bank', amount: 150, reason: 'settlement' });
   });
 });
 
@@ -184,10 +184,10 @@ describe('Cờ Chủ tịch: dừng ô', () => {
   it('dừng dự án tỉnh khác: trả phí theo cấp', () => {
     let s = xg();
     own(s, 'p2', 6);
-    s.properties[6]!.houses = 2; // 100 × 0,70
+    s.properties[6]!.houses = 2; // 100 × 3
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4]));
-    expect(pl(s, 'p1').cash).toBe(1430);
-    expect(pl(s, 'p2').cash).toBe(1570);
+    expect(pl(s, 'p1').cash).toBe(1200);
+    expect(pl(s, 'p2').cash).toBe(1800);
   });
 
   it('ô 4 nộp 10% tiền mặt, ô 38 nộp 100', () => {
@@ -352,8 +352,8 @@ describe('Cờ Chủ tịch: vốn vay ODA', () => {
     expect(settlementFor(s, pl(s, 'p1'), 1).odaInterest).toBe(40);
     const before = pl(s, 'p1').cash;
     s = settle(s);
-    // Kỳ 1: trợ cấp 150 − an sinh 100 − lãi ODA 40
-    expect(pl(s, 'p1').cash).toBe(before + 10);
+    // Kỳ 1: trợ cấp 150 − an sinh 60 − lãi ODA 40
+    expect(pl(s, 'p1').cash).toBe(before + 50);
     // Khoản ODA không tự đến hạn theo lượt
     expect(s.loans).toHaveLength(1);
   });
@@ -385,8 +385,8 @@ describe('Cờ Chủ tịch: vốn vay ODA', () => {
     expect(s.loans).toHaveLength(1);
     s = settle(s);
     expect(s.loans).toHaveLength(0);
-    // Kỳ 1: 150 − 100 − 40 · kỳ 2: 150 − 200 − 40 · kỳ 3: 150 − 300 − 40 · thu hồi −400
-    expect(pl(s, 'p1').cash).toBe(1500 + 400 + 10 - 90 - 190 - 400);
+    // Kỳ 1: 150 − 60 − 40 · kỳ 2: 150 − 120 − 40 · kỳ 3: 150 − 180 − 40 · thu hồi −400
+    expect(pl(s, 'p1').cash).toBe(1500 + 400 + 50 - 10 - 70 - 400);
   });
 });
 
@@ -415,7 +415,7 @@ describe('Cờ Chủ tịch: hệ số kỳ của an sinh theo số người ch�
   it('mọi số người chơi: +1 mỗi kỳ', () => {
     for (const n of [2, 3, 4, 5, 6]) expect(periodFactor(xg(n), 3)).toBe(3);
     const s = xg(4);
-    expect(settlementFor(s, pl(s, 'p1'), 2).welfare).toBe(200); // 100 × 2 (chưa có dự án)
+    expect(settlementFor(s, pl(s, 'p1'), 2).welfare).toBe(120); // 60 × 2 (chưa có dự án)
   });
 });
 

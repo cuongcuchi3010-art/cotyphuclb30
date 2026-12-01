@@ -464,3 +464,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 
 ## Tên riêng cho từng ván
 - Sảnh chờ có ô "Tên trong ván này" (`setName`): đổi tên hiển thị của ghế, chỉ ở sảnh. Cùng luật biệt danh (2–20 ký tự, chữ/số/khoảng trắng . _ -), không trùng tên người khác trong phòng (không phân biệt hoa/thường). Để trống = về tên tài khoản. Tài khoản không đổi; tên giữ cho phòng đó (chơi lại vẫn dùng, đổi lại được ở sảnh). PROTOCOL_VERSION 7.
+
+## Cờ Chủ tịch: sụp đổ chủ yếu do phí ghé thăm thay vì chi an sinh
+- Đo bằng bot (100 ván 4 tỉnh, ghi lý do khoản nợ lúc phá sản): trước đây 88% sụp do quyết toán âm (`settlement`), 11% do phí ghé thăm; tổng phí ghé thăm chỉ bằng ~12% tổng chi an sinh.
+- Đổi: an sinh gốc 100 → 60; phí ghé thăm theo cấp [0,1; 0,35; 0,7; 1,1] → [0,5; 1,5; 3; 4,5] × giá. Kết quả (60 ván): 4 tỉnh ~40 vòng, sụp do phí 119 / quyết toán 54; 2 tỉnh ~35 vòng (33/21); 6 tỉnh ~41 vòng (208/80).
