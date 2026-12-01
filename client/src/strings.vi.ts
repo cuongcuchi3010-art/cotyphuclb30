@@ -475,12 +475,12 @@ export const S = {
     odaTitle: 'Vay vốn ODA',
     odaShort: 'ODA',
     odaInfo: (rate: number, n: number, max: string) =>
-      `Không có hạn trả, trả gốc lúc nào cũng được. Lãi ${rate}% tiền gốc trừ ở mỗi kỳ quyết toán. Cam kết có thêm ít nhất 1 hạ tầng trong ${n} kỳ quyết toán, không đạt thì ODA bị thu hồi (trả gốc ngay). Dư nợ tối đa ${max}.`,
+      `Không có hạn trả, trả gốc lúc nào cũng được. Lãi ${rate}% tiền gốc trừ ở mỗi kỳ quyết toán. Cam kết có thêm ít nhất 1 ô (dự án hoặc hạ tầng) trong ${n} kỳ quyết toán, không đạt thì ODA bị thu hồi (trả gốc ngay). Dư nợ tối đa ${max}.`,
     odaInterest: 'Lãi mỗi kỳ',
     odaOnlyTurn: 'Chỉ vay ODA được trong lượt của bạn hoặc khi đang gom tiền.',
     odaPerSettlement: (v: string) => `lãi ${v}/kỳ`,
-    odaMet: 'đã đạt cam kết hạ tầng',
-    odaDue: (k: number) => `cần thêm 1 hạ tầng trước kỳ ${k}`,
+    odaMet: 'đã đạt cam kết đầu tư',
+    odaDue: (k: number) => `cần thêm 1 ô trước kỳ ${k}`,
     bankInfo: (rate: number, turns: number, max: string) =>
       `Lãi ${rate}%, trả sau ${turns} lượt của bạn. Dư nợ tối đa ${max}.`,
     amount: 'Số tiền vay (tr)',

@@ -336,8 +336,8 @@ export function XhcnRules({ rules }: { rules: Rules }) {
         <p className="mt-1">
           <b>Vay vốn ODA</b> (thay vay ngân hàng): không có hạn trả, trả gốc lúc nào cũng được; lãi{' '}
           {XHCN.odaRatePct}% tiền gốc trừ ở mỗi kỳ quyết toán. Khi vay, tỉnh cam kết có thêm ít nhất
-          1 hạ tầng trong {XHCN.odaCommitSettlements} kỳ quyết toán; không đạt thì ODA bị thu hồi,
-          phải trả gốc ngay.
+          1 ô (dự án hoặc hạ tầng) trong {XHCN.odaCommitSettlements} kỳ quyết toán; không đạt thì
+          ODA bị thu hồi, phải trả gốc ngay.
         </p>
       </div>
       <div className={box}>

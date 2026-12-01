@@ -99,6 +99,11 @@ export function missingSectors(s: GameState, id: PlayerId): Sector[] {
   return SECTORS.filter((k) => c[k] === 0);
 }
 
+/** Số ô (dự án + hạ tầng) đang hoạt động của tỉnh — dùng cho cam kết vốn ODA */
+export function activeAssetCount(s: GameState, id: PlayerId): number {
+  return activeOwned(s, id, [...XHCN_PROJECTS, ...XHCN_INFRA]).length;
+}
+
 export function activeInfraCount(s: GameState, id: PlayerId): number {
   return activeOwned(s, id, XHCN_INFRA).length;
 }

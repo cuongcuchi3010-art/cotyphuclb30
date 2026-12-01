@@ -217,7 +217,7 @@ export interface Loan {
    * 1 hạ tầng trong 2 kỳ quyết toán (không đạt thì ODA bị thu hồi, trả gốc ngay).
    */
   oda?: {
-    /** Số hạ tầng (đang hoạt động) lúc vay */
+    /** Số ô (dự án + hạ tầng, đang hoạt động) lúc vay; cam kết đạt khi có thêm ít nhất 1 ô */
     infraBase: number;
     /** Phải đạt cam kết chậm nhất ở kỳ quyết toán thứ này */
     deadline: number;

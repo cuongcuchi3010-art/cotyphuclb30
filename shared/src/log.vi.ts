@@ -262,12 +262,12 @@ function describeEventRaw(
           : 'Một đề nghị giao dịch đã bị huỷ';
     case 'loanTaken':
       if (xhcn && ev.lender === 'bank')
-        return `🌐 ${name(ev.borrower)} vay vốn ODA ${formatMoney(ev.amount)}: lãi ${XHCN.odaRatePct}% mỗi kỳ quyết toán, cam kết thêm ít nhất 1 hạ tầng trong ${XHCN.odaCommitSettlements} kỳ`;
+        return `🌐 ${name(ev.borrower)} vay vốn ODA ${formatMoney(ev.amount)}: lãi ${XHCN.odaRatePct}% mỗi kỳ quyết toán, cam kết thêm ít nhất 1 ô dự án hoặc hạ tầng trong ${XHCN.odaCommitSettlements} kỳ`;
       return `${name(ev.borrower)} vay ${name(ev.lender)} ${formatMoney(ev.amount)}, trả ${formatMoney(ev.repay)} trong ${ev.turns} lượt`;
     case 'odaCommitMet':
-      return `🌐 ${name(ev.playerId)} đã thêm hạ tầng: đạt cam kết ODA`;
+      return `🌐 ${name(ev.playerId)} đã có thêm ô: đạt cam kết ODA`;
     case 'odaRecalled':
-      return `🌐 ${name(ev.playerId)} không đạt cam kết hạ tầng: ODA bị thu hồi, phải trả ngay ${formatMoney(ev.amount)}`;
+      return `🌐 ${name(ev.playerId)} không đạt cam kết đầu tư: ODA bị thu hồi, phải trả ngay ${formatMoney(ev.amount)}`;
     case 'loanRepaid':
       return `${name(ev.borrower)} trả hết nợ ${formatMoney(ev.amount)} cho ${name(ev.lender)}`;
     case 'loanDue':

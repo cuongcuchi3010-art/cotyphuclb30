@@ -54,7 +54,7 @@ import {
 } from './types.js';
 import {
   XHCN,
-  activeInfraCount,
+  activeAssetCount,
   isBalanced,
   isProjectPos,
   isXhcn,
@@ -968,9 +968,9 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
 /** ODA: có thêm hạ tầng thì đạt cam kết; quá 2 kỳ mà chưa có thì ODA bị thu hồi, trả gốc ngay */
 function odaCommitments(c: Ctx, p: PlayerState): void {
   const { s } = c;
-  const infra = activeInfraCount(s, p.id);
+  const owned = activeAssetCount(s, p.id);
   for (const l of s.loans.filter((x) => x.oda && x.borrower === p.id && !x.oda.met)) {
-    if (infra > l.oda!.infraBase) {
+    if (owned > l.oda!.infraBase) {
       l.oda!.met = true;
       c.ev.push({ t: 'odaCommitMet', playerId: p.id });
     } else if ((p.settlements ?? 0) >= l.oda!.deadline) {
@@ -2732,7 +2732,7 @@ function takeBankLoan(c: Ctx, p: PlayerState, amount: number): void {
       repay: amount,
       turnsLeft: 0,
       oda: {
-        infraBase: activeInfraCount(s, p.id),
+        infraBase: activeAssetCount(s, p.id),
         deadline: (p.settlements ?? 0) + XHCN.odaCommitSettlements,
         met: false,
       },

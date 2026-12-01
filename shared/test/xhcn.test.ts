@@ -336,6 +336,14 @@ describe('Cờ XHCN: vốn vay ODA', () => {
     expect(s.loans).toHaveLength(1);
   });
 
+  it('có thêm ô dự án (không cần hạ tầng) trong 3 kỳ: đạt cam kết', () => {
+    let s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
+    own(s, 'p1', 1); // thêm 1 dự án (HTX Nông Nghiệp)
+    s = settle(s);
+    expect(s.loans[0]!.oda!.met).toBe(true);
+  });
+
   it('có thêm hạ tầng trong 3 kỳ: đạt cam kết, giữ khoản vay', () => {
     let s = xg();
     ({ state: s } = act(s, 'p1', { type: 'bankLoan', amount: 400 }));
