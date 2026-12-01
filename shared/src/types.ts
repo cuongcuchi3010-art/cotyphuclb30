@@ -133,7 +133,16 @@ export interface PlayerState {
   settlements?: number;
   /** Cờ Chủ tịch: đã Tự Chủ Tài Chính (một chiều) */
   reformed?: boolean;
+  /** Cờ Chủ tịch: mức thuế đang áp dụng kỳ này (mặc định 'mid') */
+  tax?: TaxLevel;
+  /** Cờ Chủ tịch: mức thuế đã chọn cho kỳ sau (có hiệu lực từ lần quyết toán tới) */
+  taxNext?: TaxLevel;
+  /** Cờ Chủ tịch: số kỳ liên tiếp giữ thuế cao (từ kỳ thứ 2 dân bất bình) */
+  taxHighStreak?: number;
 }
+
+/** Cờ Chủ tịch: mức thuế của tỉnh */
+export type TaxLevel = 'low' | 'mid' | 'high';
 
 export interface PropertyState {
   owner: PlayerId | null;

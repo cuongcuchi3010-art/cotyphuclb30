@@ -60,8 +60,8 @@ import {
   isXhcn,
   sectorCounts,
   sellValue as xhcnSellValue,
+  upgradeCostFor as xhcnUpgradeCostFor,
   settlementFor,
-  upgradeCost as xhcnUpgradeCost,
   xhcnFee,
 } from './xhcn/rules.js';
 
@@ -279,7 +279,7 @@ export function blockHasNoBuildings(s: GameState, pos: number): boolean {
 
 /** Giá xây 1 cấp ở ô `pos`: Cờ Chủ tịch theo dự án (kể cả ô 12, 28), chế độ khác là houseCost của ô đất */
 export function levelCost(s: GameState, pos: number): number {
-  if (isXhcn(s)) return xhcnUpgradeCost(pos);
+  if (isXhcn(s)) return xhcnUpgradeCostFor(s, pos);
   const sq = square(pos);
   return sq.kind === 'street' ? sq.houseCost : 0;
 }
@@ -657,6 +657,13 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       if (!canManage(s, p, 'sell')) fail('Không thể bán nhà lúc này');
       sellBuilding(c, p, a.pos);
       return;
+    case 'setTax': {
+      if (!isXhcn(s)) fail('Chỉ có ở chế độ Cờ Chủ tịch');
+      requireCurrent(c, p);
+      p.taxNext = a.level;
+      c.ev.push({ t: 'taxSet', playerId: p.id, level: a.level });
+      return;
+    }
     case 'sellProject': {
       if (!isXhcn(s)) fail('Chỉ có ở chế độ Cờ Chủ tịch');
       if (!canManage(s, p, 'mortgage')) fail('Không thể bán lúc này');
@@ -973,6 +980,8 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
     welfare: r.welfare,
     welfareFactor: r.welfareFactor,
     periodFactor: r.periodFactor,
+    tax: r.tax,
+    unrest: r.unrest,
     odaInterest: r.odaInterest,
     balanced: r.balanced,
     reformed: r.reformed,
@@ -981,6 +990,9 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
   if (r.net >= 0) p.cash += r.net;
   else c.s.debts.push({ from: p.id, to: 'bank', amount: -r.net, reason: 'settlement' });
   odaCommitments(c, p);
+  // Thuế: đếm số kỳ liên tiếp giữ thuế cao, rồi áp dụng mức đã chọn cho kỳ sau
+  p.taxHighStreak = r.tax === 'high' ? (p.taxHighStreak ?? 0) + 1 : 0;
+  if (p.taxNext) p.tax = p.taxNext;
 }
 
 /** ODA: có thêm hạ tầng thì đạt cam kết; quá 2 kỳ mà chưa có thì ODA bị thu hồi, trả gốc ngay */
@@ -2351,7 +2363,7 @@ function canUpgradeXhcn(s: GameState, p: PlayerState, pos: number): string | nul
   if (st.houses >= XHCN.maxLevel) return `Dự án đã ở cấp tối đa (${XHCN.maxLevel})`;
   if (s.buildPass !== pos) return 'Chỉ được nâng cấp khi dừng lại ô này';
   if (s.buildPassCap != null && st.houses >= s.buildPassCap) return 'Mỗi lần dừng chỉ nâng 1 cấp';
-  if (p.cash < xhcnUpgradeCost(pos)) return 'Không đủ tiền';
+  if (p.cash < xhcnUpgradeCostFor(s, pos)) return 'Không đủ tiền';
   return null;
 }
 

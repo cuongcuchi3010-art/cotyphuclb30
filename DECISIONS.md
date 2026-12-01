@@ -456,3 +456,8 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Bỏ hệ số cân đối làm an sinh nặng hơn (ván 4 tỉnh ~26 vòng). Quét tham số bằng bot: an sinh gốc 150 → 100 cho 4 tỉnh ~36 vòng (tỉnh đầu sụp ~28), 2 tỉnh ~31–33, 6 tỉnh ~35 — đều nhau, vừa ván 60 phút. Giữ nguyên 10%/7%, trợ cấp 150, Tự Chủ 200/×1,6.
 - Bot: chưa đủ 3 ngành thì không mua thêm ngành đã có (thay luật "giữ cân đối").
 - Ngưỡng sim 4 tỉnh: 25–80 vòng.
+
+## X-Thuế — Mức thuế của tỉnh (chỉ Cờ Chủ tịch)
+- Mỗi tỉnh chọn thuế Thấp / Vừa / Cao (`setTax`, trong lượt mình; lưu `taxNext`, có hiệu lực từ lần quyết toán tới để không lách luật). Hệ số (`XHCN.tax`): Thấp — thu nhập dự án ×0,8, phí ghé thăm ×0,8, an sinh ×0,85, giá nâng cấp ×0,8; Vừa ×1; Cao — thu nhập ×1,25, phí ×1,2, an sinh ×1,2, nâng cấp ×1,2. Giữ thuế Cao từ kỳ thứ 2 liên tiếp (`taxHighStreak` ≥ 1): an sinh ×1,35 ("dân bất bình").
+- Giao diện: ô chọn thuế đầu tab Tài sản, nhãn thuế trên thẻ người chơi, dòng thuế trong bảng quyết toán, mục "Mức thuế" trong luật. Bot: thiếu tiền (< 300) thuế Cao (không quá 1 kỳ liền), < 6 dự án thuế Thấp, còn lại Vừa.
+- Gộp vào main (sau khi bỏ cân đối 3 ngành, an sinh gốc 100). Cân bằng bằng bot 4 tỉnh (400 ván, mỗi bàn: 1 bot luôn Thấp, 1 luôn Vừa, 1 luôn Cao, 1 tự chọn; xoay ghế): thu nhập thuế Cao 1,25 → 1,3. Tỉ lệ thắng: Thấp 25%, Vừa 30%, luôn Cao 19% (bị "dân bất bình" — cố ý: thuế Cao là công cụ ngắn hạn), tự chọn 25,5%. Độ dài ván không đổi (~36 vòng ở 4 tỉnh). PROTOCOL_VERSION 6.

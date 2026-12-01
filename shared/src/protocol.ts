@@ -72,6 +72,7 @@ export const playerActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('casinoPass') }),
   z.object({ type: z.literal('casinoRoll') }),
   z.object({ type: z.literal('sellProject'), pos }),
+  z.object({ type: z.literal('setTax'), level: z.enum(['low', 'mid', 'high']) }),
   z.object({ type: z.literal('quizJoin') }),
   z.object({ type: z.literal('quizPass') }),
   z.object({
@@ -214,7 +215,7 @@ export interface LogEntry {
  * Phiên bản giao thức client ↔ máy chủ. TĂNG số này mỗi khi đổi dữ liệu / hành động mà bản cũ không hiểu
  * (vd: đổi kiểu câu hỏi Đấu Trí). Client thấy lệch thì tự tải lại hoặc báo máy chủ đang cập nhật.
  */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 export interface RoomView {
   /** Phiên bản giao thức của máy chủ (thiếu = bản cũ trước khi có kiểm tra phiên bản) */

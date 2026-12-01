@@ -4,6 +4,7 @@ import type {
   CasinoKind,
   BankQuestion,
   QuizQuestion,
+  TaxLevel,
   Creditor,
   DebtReason,
   LoanOffer,
@@ -47,6 +48,8 @@ export type PlayerAction =
   | { type: 'chooseSwap'; to: PlayerId }
   | { type: 'chooseTeleport'; pos: number }
   | { type: 'bankLoan'; amount: number }
+  /** Cờ Chủ tịch: chọn mức thuế cho kỳ sau */
+  | { type: 'setTax'; level: TaxLevel }
   /** Cờ Chủ tịch: bán lại dự án / hạ tầng cho Trung Ương */
   | { type: 'sellProject'; pos: number }
   | { type: 'repayLoan'; id: string }
@@ -153,6 +156,9 @@ export type GameEvent =
       welfareFactor?: number;
       /** Hệ số kỳ (theo số người chơi) */
       periodFactor?: number;
+      /** Mức thuế kỳ này; dân bất bình (thuế cao kỳ thứ 2 liên tiếp) */
+      tax?: TaxLevel;
+      unrest?: boolean;
       /** Lãi vốn vay ODA */
       odaInterest?: number;
       balanced: boolean;
@@ -162,6 +168,7 @@ export type GameEvent =
   /** Cờ Chủ tịch: cam kết ODA đạt (có thêm hạ tầng) / bị thu hồi (quá hạn) */
   | { t: 'odaCommitMet'; playerId: PlayerId }
   | { t: 'projectSold'; playerId: PlayerId; pos: number; amount: number }
+  | { t: 'taxSet'; playerId: PlayerId; level: TaxLevel }
   | { t: 'odaRecalled'; playerId: PlayerId; amount: number }
   /** Cờ Chủ tịch: Tự Chủ Tài Chính */
   | { t: 'reform'; playerId: PlayerId; cost: number }
