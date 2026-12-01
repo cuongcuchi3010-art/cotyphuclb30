@@ -357,7 +357,7 @@ export const CHEST_CARDS: readonly Card[] = [
 ];
 
 /**
- * Cờ Chủ tịch. `chest` = Chỉ Thị Trung Ương (ô 2, 17, 33), `chance` = Biến Động (ô 7, 22, 36).
+ * Cờ Chủ tịch. `chest` = Chỉ Thị Trung Ương (ô 2, 17), `chance` = Biến Động (ô 22, 36). Ô 7 Sòng Bạc Tiền, ô 33 Đấu Trí.
  * Đặt SAU các thẻ cũ trong bộ bài để chỉ số thẻ của ván cũ đã lưu không đổi.
  */
 const x = (id: string, deck: DeckId, text: string, effect: CardEffect): Card => ({

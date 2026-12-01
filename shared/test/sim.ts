@@ -251,6 +251,13 @@ export function runXhcnBotGames(
     for (let k = 0; s.phase.kind !== 'gameOver' && k < 200_000; k++) {
       const actor = actingPlayer(s);
       const plan = actor ? botDecision(s, actor) : null;
+      if (!plan && (s.phase.kind === 'quiz' || s.phase.kind === 'casino')) {
+        // Bot đã quyết xong, chờ hết giờ như máy chủ
+        const t = s.phase.kind === 'quiz' ? 'quizTimeout' : 'casinoTimeout';
+        s = applyAction(s, 'system', { type: t } as Action, rng).state;
+        checkInvariants(s);
+        continue;
+      }
       if (!plan) throw new Error(`Bot kẹt ở pha ${s.phase.kind}`);
       s = applyAction(s, plan.by, plan.action, rng).state;
       checkInvariants(s);

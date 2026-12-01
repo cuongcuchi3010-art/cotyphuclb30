@@ -1463,7 +1463,13 @@ const CASINO_MIN_BET = 10;
 /** Cược Sòng Bạc Tiền không giới hạn (cap = 0): mỗi người cược tối đa bằng tiền mặt của mình */
 export const CASINO_UNLIMITED = 0;
 
+/** Cờ Chủ tịch: Sòng Bạc Tiền ở ô 7, Đấu Trí ở ô 33 (thay 1 ô Biến Động và 1 ô Chỉ Thị) */
+export const XHCN_CASINO_CASH_POS = 7;
+export const XHCN_QUIZ_POS = 33;
+
 export function casinoKindAt(s: GameState, pos: number): CasinoKind | null {
+  if (isXhcn(s))
+    return pos === XHCN_CASINO_CASH_POS ? 'cash' : pos === XHCN_QUIZ_POS ? 'quiz' : null;
   if (!isFreestyle(s)) return null;
   if (pos === CASINO_CASH_POS) return 'cash';
   // Ô 28: Đấu Trí (đã thay hẳn Sòng Bạc Đất)
@@ -1703,9 +1709,12 @@ function resolveCasino(c: Ctx): void {
 export const QUIZ_STAKE_MIN = 100;
 export const QUIZ_STAKE_BASE_MAX = 1000;
 
-/** Mức vào cửa tối đa của ô Đấu Trí: 1 tỷ */
-export function quizStakeMax(_s: GameState): number {
-  return QUIZ_STAKE_BASE_MAX;
+/** Cờ Chủ tịch: vào cửa 20–200 tỷ, bước 10 (tiền khởi đầu chỉ 1.500) */
+export const XHCN_QUIZ_STAKE = { min: 20, max: 200, step: 10 } as const;
+
+/** Mức vào cửa tối đa của ô Đấu Trí: 1 tỷ (Cờ Chủ tịch: 200) */
+export function quizStakeMax(s: GameState): number {
+  return isXhcn(s) ? XHCN_QUIZ_STAKE.max : QUIZ_STAKE_BASE_MAX;
 }
 /** Tỉ lệ chia quỹ: nhất 75%, nhì 25% */
 export const QUIZ_FIRST_SHARE = 0.75;
@@ -1752,7 +1761,12 @@ function quizOptions(ans: number, q: { a: number; op: QuizOp }, rng: Rng): numbe
 
 function openQuiz(c: Ctx, p: PlayerState, pos: number): void {
   const { s } = c;
-  const stake = rng50(c.rng, quizStakeMax(s));
+  const stake = isXhcn(s)
+    ? c.rng.int(
+        XHCN_QUIZ_STAKE.min / XHCN_QUIZ_STAKE.step,
+        XHCN_QUIZ_STAKE.max / XHCN_QUIZ_STAKE.step,
+      ) * XHCN_QUIZ_STAKE.step
+    : rng50(c.rng, quizStakeMax(s));
   const eligible = alivePlayers(s)
     .filter((o) => o.cash >= stake)
     .map((o) => o.id);

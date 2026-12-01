@@ -22,6 +22,7 @@ Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
    giống "bán cho Trung ương" ở bản độc lập. Vẫn thiếu thì sụp đổ; phá sản luôn kiểu `bankBuyout` (ô về trống).
 7. Ô 4: nộp 10% tiền mặt. Ô 38: nộp 100. Ô 20 Dự Án Trọng Điểm: chọn 1 ô của mình, phí ghé thăm ×2–×4 ngẫu nhiên (như Lễ Hội; tối đa 3 ô cùng lúc, quá thì ô cũ nhất hết). Thanh Tra như Tạm Giữ.
 8. **Mức thuế** (chọn trong lượt mình, có hiệu lực từ lần quyết toán sau): Thấp — thu nhập dự án ×0,8, phí ghé thăm ×0,8, an sinh ×0,85, giá nâng cấp ×0,8; Vừa ×1; Cao — thu nhập ×1,3, phí ×1,2, an sinh ×1,2, nâng cấp ×1,2. Giữ thuế Cao từ kỳ thứ 2 liên tiếp: dân bất bình, an sinh ×1,35.
-9. Thẻ: 16 Chỉ Thị Trung Ương (ô 2, 17, 33) + 16 Biến Động (ô 7, 22, 36), nội dung ghi rõ số tiền.
+9. Thẻ: 16 Chỉ Thị Trung Ương (ô 2, 17) + 16 Biến Động (ô 22, 36), nội dung ghi rõ số tiền.
+10. **Sòng Bạc Tiền (ô 7)** và **Đấu Trí (ô 33)**: như Freestyle. Sòng Bạc Tiền: mọi người cược tiền mặt, không giới hạn. Đấu Trí: vào cửa ngẫu nhiên 20–200 tỷ (bước 10), nhất 75%, nhì 25% tổng quỹ.
 
 Mô phỏng bản độc lập (bot, 300–400 ván): ván 4 tỉnh khoảng 37 vòng; một tỉnh Tự Chủ Tài Chính trong 4 tỉnh thắng ~26%.

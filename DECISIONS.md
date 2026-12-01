@@ -468,3 +468,8 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 ## Cờ Chủ tịch: sụp đổ chủ yếu do phí ghé thăm thay vì chi an sinh
 - Đo bằng bot (100 ván 4 tỉnh, ghi lý do khoản nợ lúc phá sản): trước đây 88% sụp do quyết toán âm (`settlement`), 11% do phí ghé thăm; tổng phí ghé thăm chỉ bằng ~12% tổng chi an sinh.
 - Đổi: an sinh gốc 100 → 60; phí ghé thăm theo cấp [0,1; 0,35; 0,7; 1,1] → [0,5; 1,5; 3; 4,5] × giá. Kết quả (60 ván): 4 tỉnh ~40 vòng, sụp do phí 119 / quyết toán 54; 2 tỉnh ~35 vòng (33/21); 6 tỉnh ~41 vòng (208/80).
+
+## Cờ Chủ tịch: thêm Sòng Bạc Tiền và Đấu Trí
+- Ô 7 (Biến Động) → Sòng Bạc Tiền, ô 33 (Chỉ Thị) → Đấu Trí; còn Chỉ Thị ở ô 2, 17 và Biến Động ở ô 22, 36. Không đụng ô dự án nên vẫn 8 dự án mỗi ngành.
+- Luật như Freestyle (`casinoKindAt`). Đấu Trí ở Cờ Chủ tịch vào cửa 20–200 tỷ, bước 10 (`XHCN_QUIZ_STAKE`), vì tiền khởi đầu chỉ 1.500.
+- Mô phỏng bot: trình chạy `runXhcnBotGames` gọi `quizTimeout` / `casinoTimeout` khi bot đã quyết xong (như máy chủ hết giờ).

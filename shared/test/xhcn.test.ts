@@ -220,7 +220,7 @@ describe('Cờ Chủ tịch: dừng ô', () => {
 
 describe('Cờ Chủ tịch: thẻ', () => {
   it('perSector, perProject, ifBalanced, ifUnbalanced, shareOfCash', () => {
-    // Chỉ Thị ở ô 2 (từ 0 tung 1+1), Biến Động ở ô 7 (tung 3+4)
+    // Chỉ Thị ở ô 2 (từ 0 tung 1+1), Biến Động ở ô 22 (từ 15 tung 3+4)
     const chest = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {
       let s = xg();
       setup(s);
@@ -231,8 +231,9 @@ describe('Cờ Chủ tịch: thẻ', () => {
     const chance = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {
       let s = xg();
       setup(s);
+      pl(s, 'p1').position = 15;
       topCard(s, 'chance', card('chance', id));
-      ({ state: s } = act(s, 'p1', { type: 'roll' }, [3, 4]));
+      ({ state: s } = act(s, 'p1', { type: 'roll' }, [3, 4])); // 15 → 22
       return s;
     };
     // xc02: mỗi dự án NN +30
