@@ -182,15 +182,36 @@ describe('Sòng Bạc Tiền', () => {
     expect(r.state.phase.kind).toBe('awaitEnd');
   });
 
-  it('cược không giới hạn: tối đa bằng tiền mặt của người cược', () => {
+  it('cược tối đa: tiền mặt của mình và trong khả năng trả của nhà cái', () => {
     let s = mkGame(3, { ...FS, startingCash: 10000 });
-    pl(s, 'p1').cash = 300;
+    pl(s, 'p1').cash = 800;
     pl(s, 'p1').position = 9;
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 2]));
-    expect(casinoBetLimit(s, 'p2')).toBe(10000);
-    expect(() => act(s, 'p2', { type: 'casinoBet', amount: 10010 })).toThrow('tối đa');
-    ({ state: s } = act(s, 'p2', { type: 'casinoBet', amount: 5000 }));
-    expect(s.casino?.bets.p2).toBe(5000);
+    // Nhà cái chỉ có 800: tổng cược cả bàn không vượt 800
+    expect(casinoBetLimit(s, 'p2')).toBe(800);
+    expect(() => act(s, 'p2', { type: 'casinoBet', amount: 810 })).toThrow('khả năng trả');
+    ({ state: s } = act(s, 'p2', { type: 'casinoBet', amount: 500 }));
+    expect(casinoBetLimit(s, 'p3')).toBe(300);
+    expect(casinoBetLimit(s, 'p2')).toBe(800); // đổi cược của mình: không tính cược cũ
+    expect(() => act(s, 'p3', { type: 'casinoBet', amount: 400 })).toThrow('khả năng trả');
+    ({ state: s } = act(s, 'p3', { type: 'casinoBet', amount: 300 }));
+    expect(s.casino!.stage).toBe('roll');
+    // Cả bàn thắng: nhà cái trả đủ 800 mà không phải gom tiền
+    ({ state: s } = act(s, 'p2', { type: 'casinoRoll' }, [6, 6]));
+    ({ state: s } = act(s, 'p3', { type: 'casinoRoll' }, [6, 5]));
+    ({ state: s } = act(s, 'p1', { type: 'casinoRoll' }, [1, 1]));
+    expect(pl(s, 'p1').cash).toBe(0);
+    expect(s.phase.kind).not.toBe('raiseFunds');
+  });
+
+  it('nhà cái đã kín khả năng trả: người còn lại không cược được', () => {
+    let s = mkGame(3, FS);
+    pl(s, 'p1').cash = 100;
+    pl(s, 'p1').position = 9;
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 2]));
+    ({ state: s } = act(s, 'p2', { type: 'casinoBet', amount: 100 }));
+    expect(casinoBetLimit(s, 'p3')).toBe(0);
+    expect(() => act(s, 'p3', { type: 'casinoBet', amount: 10 })).toThrow('hết khả năng trả');
   });
 
   it('hết giờ đặt cược thì đổ; hết giờ đổ thì máy đổ hộ', () => {

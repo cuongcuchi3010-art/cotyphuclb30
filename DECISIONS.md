@@ -473,3 +473,6 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - Ô 7 (Biến Động) → Sòng Bạc Tiền, ô 33 (Chỉ Thị) → Đấu Trí; còn Chỉ Thị ở ô 2, 17 và Biến Động ở ô 22, 36. Không đụng ô dự án nên vẫn 8 dự án mỗi ngành.
 - Luật như Freestyle (`casinoKindAt`). Đấu Trí ở Cờ Chủ tịch vào cửa 20–200 tỷ, bước 10 (`XHCN_QUIZ_STAKE`), vì tiền khởi đầu chỉ 1.500.
 - Mô phỏng bot: trình chạy `runXhcnBotGames` gọi `quizTimeout` / `casinoTimeout` khi bot đã quyết xong (như máy chủ hết giờ).
+
+## Sòng Bạc Tiền: cược trong khả năng trả của nhà cái
+- `casinoHouseRoom` = tiền mặt nhà cái − tổng cược của người khác; `casinoBetLimit` = min(tiền mặt của mình, phần đó). Tổng cược cả bàn không vượt tiền mặt nhà cái, nên thua hết nhà cái vẫn trả đủ. Đổi cược của chính mình không tính cược cũ. Áp dụng cả Freestyle và Cờ Chủ tịch. Bảng cược hiện "Nhà cái còn trả được"; hết chỗ thì chỉ còn nút bỏ qua.

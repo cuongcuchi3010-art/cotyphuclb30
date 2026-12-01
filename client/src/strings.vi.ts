@@ -283,6 +283,8 @@ export const S = {
     waiting: '🧠 Đấu Trí đang diễn ra…',
   },
   casino: {
+    houseFull: 'Nhà cái đã hết khả năng trả, không nhận thêm cược.',
+    houseRoom: 'Nhà cái còn trả được',
     cashIntro: (opener: string, cap: string) =>
       `${opener} làm nhà cái. Ai muốn chơi thì đặt cược (${cap}); đổ cao hơn nhà cái thì thắng, thấp hơn thì thua, bằng điểm thì hoà.`,
     landIntro: (opener: string) =>

@@ -210,7 +210,7 @@ function describeEventRaw(
         : `🧠 Đáp án ${ev.answer}: chỉ ${name(ev.first)} đúng, nhận cả quỹ ${formatMoney(ev.prize1)}`;
     case 'casinoOpen':
       return ev.kind === 'cash'
-        ? `🎰 ${name(ev.opener)} mở ${CASINO_NAMES.cash}: mọi người đặt cược (${ev.cap > 0 ? `tối đa ${formatMoney(ev.cap)}` : 'không giới hạn'})`
+        ? `🎰 ${name(ev.opener)} mở ${CASINO_NAMES.cash}: mọi người đặt cược (${ev.cap > 0 ? `tối đa ${formatMoney(ev.cap)}` : 'tối đa trong khả năng trả của nhà cái'})`
         : `🎰 ${name(ev.opener)} mở ${CASINO_NAMES.land}: ai muốn chơi thì đặt 1 ô đất`;
     case 'casinoSkip':
       return `🎰 ${CASINO_NAMES[ev.kind]} không mở được: ${ev.reason === 'noCash' ? `${name(ev.opener)} không đủ tiền làm nhà cái` : 'không đủ người có thể tham gia'}`;

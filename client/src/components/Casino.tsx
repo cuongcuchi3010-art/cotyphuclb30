@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   CASINO_NAMES,
   casinoBetLimit,
+  casinoHouseRoom,
   casinoHouseTurn,
   casinoStakeTargets,
   formatMoney,
@@ -100,7 +101,7 @@ export function CasinoPrompt() {
               nameOf(room, k.opener),
               k.cap > 0
                 ? `tối đa ${formatMoney(k.cap)}`
-                : 'không giới hạn, tối đa bằng tiền mặt của bạn',
+                : 'tối đa bằng tiền mặt của bạn và trong khả năng trả của nhà cái',
             )
           : S.casino.landIntro(nameOf(room, k.opener))}
       </div>
@@ -137,8 +138,13 @@ export function CasinoPrompt() {
         <>
           {canJoin && (
             <div className="mt-3 rounded-2xl bg-white/80 p-3 dark:bg-white/5">
-              {k.kind === 'cash' ? (
+              {k.kind === 'cash' && limit < 10 && !(me! in k.bets) ? (
+                <div className="text-sm text-gray-600 dark:text-gray-300">{S.casino.houseFull}</div>
+              ) : k.kind === 'cash' ? (
                 <>
+                  <div className="mb-1 text-xs text-gray-500">
+                    {S.casino.houseRoom}: <b>{formatMoney(casinoHouseRoom(game))}</b>
+                  </div>
                   <div className="mb-2 text-sm font-semibold">
                     {S.casino.yourBet}{' '}
                     <span className="text-xs font-normal text-gray-500">

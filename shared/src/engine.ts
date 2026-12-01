@@ -1483,12 +1483,25 @@ export function casinoStakeTargets(s: GameState, pid: PlayerId): number[] {
   return OWNABLE_INDICES.filter((i) => s.properties[i]!.owner === pid && !casinoKindAt(s, i));
 }
 
-/** Mức cược tối đa của một người ở Sòng Bạc Tiền đang mở */
+/**
+ * Sòng Bạc Tiền: phần nhà cái còn trả được = tiền mặt nhà cái − tổng cược của người khác.
+ * Tổng cược của cả bàn không vượt tiền mặt nhà cái, nên thua hết nhà cái vẫn trả đủ.
+ */
+export function casinoHouseRoom(s: GameState, exceptId?: PlayerId): number {
+  const k = s.casino;
+  if (!k || k.kind !== 'cash') return 0;
+  let taken = 0;
+  for (const [id, v] of Object.entries(k.bets)) if (id !== exceptId) taken += v;
+  return Math.max(0, getPlayer(s, k.opener).cash - taken);
+}
+
+/** Mức cược tối đa của một người ở Sòng Bạc Tiền đang mở: tiền mặt của mình và phần nhà cái còn trả được */
 export function casinoBetLimit(s: GameState, pid: PlayerId): number {
   const k = s.casino;
   if (!k || k.kind !== 'cash') return 0;
   const cash = getPlayer(s, pid).cash;
-  return Math.max(0, k.cap > 0 ? Math.min(k.cap, cash) : cash);
+  const own = k.cap > 0 ? Math.min(k.cap, cash) : cash;
+  return Math.max(0, Math.min(own, casinoHouseRoom(s, pid)));
 }
 
 const sumDice = (d: [number, number]) => d[0] + d[1];
@@ -1550,7 +1563,8 @@ function casinoBet(c: Ctx, p: PlayerState, amount: number): void {
   if (!Number.isInteger(amount) || amount < CASINO_MIN_BET)
     fail(`Cược tối thiểu ${CASINO_MIN_BET} tr`);
   const max = casinoBetLimit(c.s, p.id);
-  if (amount > max) fail(`Cược tối đa ${max} tr`);
+  if (max < CASINO_MIN_BET) fail('Nhà cái đã hết khả năng trả, không nhận thêm cược');
+  if (amount > max) fail(`Cược tối đa ${max} (trong khả năng trả của nhà cái)`);
   k.bets[p.id] = amount;
   k.passed = k.passed.filter((x) => x !== p.id);
   c.ev.push({ t: 'casinoBet', playerId: p.id, amount });
