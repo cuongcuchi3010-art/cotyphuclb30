@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { TOKENS, XHCN, formatMoney, formatTy, type BuildRule, type Rules } from '@cotyphu/shared';
+import {
+  NAME_MAX,
+  TOKENS,
+  XHCN,
+  formatMoney,
+  formatTy,
+  type BuildRule,
+  type Rules,
+} from '@cotyphu/shared';
 import { PLAYER_COLORS, S, TOKEN_NAMES } from '../strings.vi';
 import { useStore } from '../store';
 import { cx, useGame } from '../lib';
@@ -87,6 +95,7 @@ export function Lobby() {
             </li>
           ))}
         </ul>
+        {mySeat && <GameNameForm current={mySeat.name} />}
         {mySeat && (
           <div className="mt-3">
             <div className="mb-1 text-sm font-semibold">{S.lobby.changeToken}</div>
@@ -515,5 +524,43 @@ function Sel({
         ))}
       </select>
     </label>
+  );
+}
+
+/** Đổi tên hiển thị cho riêng ván này (chỉ ở sảnh chờ) */
+function GameNameForm({ current }: { current: string }) {
+  const send = useStore((s) => s.send);
+  const [name, setName] = useState(current);
+  const [editing, setEditing] = useState(false);
+  const value = editing ? name : current;
+  return (
+    <form
+      className="mt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send({ type: 'setName', name: value });
+        setEditing(false);
+      }}
+    >
+      <label htmlFor="game-name" className="mb-1 block text-sm font-semibold">
+        {S.lobby.gameName}
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="game-name"
+          value={value}
+          maxLength={NAME_MAX}
+          onChange={(e) => {
+            setEditing(true);
+            setName(e.target.value);
+          }}
+          className="min-h-[40px] min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 text-sm dark:border-white/20 dark:bg-black/30"
+        />
+        <Btn type="submit" disabled={!editing || value.trim() === current}>
+          {S.lobby.saveName}
+        </Btn>
+      </div>
+      <div className="mt-1 text-xs text-gray-500">{S.lobby.gameNameHint}</div>
+    </form>
   );
 }

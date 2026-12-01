@@ -136,6 +136,27 @@ describe('Phòng chơi', () => {
     expect(d.lastError).toMatch('không hợp lệ');
   });
 
+  it('đổi tên riêng cho ván ở sảnh: không trùng, để trống về tên tài khoản, vào ván dùng tên mới', () => {
+    const env = new FakeEnv();
+    const a = env.connect('Lan');
+    a.msg({ type: 'join', token: 'xe-may', hostKey: 'hostkey' });
+    const b = env.connect('Minh');
+    b.msg({ type: 'join', token: 'non-la' });
+    b.msg({ type: 'setName', name: '  Chủ  tịch   Minh ' });
+    expect(env.core.snap.seats.find((x) => x.token === 'non-la')!.name).toBe('Chủ tịch Minh');
+    a.msg({ type: 'setName', name: 'chủ tịch minh' });
+    expect(a.lastError).toMatch('đã có người');
+    a.msg({ type: 'setName', name: '<b>' });
+    expect(a.lastError).toBeTruthy();
+    a.msg({ type: 'setName', name: 'Bà Lan' });
+    a.msg({ type: 'setName', name: '' });
+    expect(env.core.snap.seats.find((x) => x.token === 'xe-may')!.name).toBe('Lan');
+    a.msg({ type: 'start' });
+    expect(env.core.snap.game!.players.map((p) => p.name).sort()).toEqual(['Chủ tịch Minh', 'Lan']);
+    b.msg({ type: 'setName', name: 'Khác' });
+    expect(b.lastError).toMatch('sảnh chờ');
+  });
+
   it('chỉ host được đổi luật và bắt đầu; cần ≥ 2 người', () => {
     const env = new FakeEnv();
     const a = env.connect('Lan');

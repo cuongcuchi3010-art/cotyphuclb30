@@ -155,6 +155,9 @@ export const S = {
     password: 'Mật khẩu phòng (để trống = không có)',
     savePassword: 'Lưu',
     changeToken: 'Đổi quân cờ',
+    gameName: 'Tên trong ván này',
+    gameNameHint: 'Chỉ dùng cho ván này. Để trống rồi Lưu để về tên tài khoản.',
+    saveName: 'Lưu',
     leave: 'Rời phòng',
   },
 

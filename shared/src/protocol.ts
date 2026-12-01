@@ -166,6 +166,8 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('resume') }),
   z.object({ type: z.literal('spectate'), password: z.string().max(40).optional() }),
   z.object({ type: z.literal('setProfile'), token: tokenSchema }),
+  /** Tên hiển thị riêng cho ván này (rỗng = dùng lại tên tài khoản) */
+  z.object({ type: z.literal('setName'), name: z.string().max(60) }),
   z.object({ type: z.literal('setRules'), rules: rulesSchema }),
   z.object({ type: z.literal('setPassword'), password: z.string().max(40) }),
   z.object({ type: z.literal('kick'), playerId: z.string().max(40) }),
@@ -215,7 +217,7 @@ export interface LogEntry {
  * Phiên bản giao thức client ↔ máy chủ. TĂNG số này mỗi khi đổi dữ liệu / hành động mà bản cũ không hiểu
  * (vd: đổi kiểu câu hỏi Đấu Trí). Client thấy lệch thì tự tải lại hoặc báo máy chủ đang cập nhật.
  */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 export interface RoomView {
   /** Phiên bản giao thức của máy chủ (thiếu = bản cũ trước khi có kiểm tra phiên bản) */

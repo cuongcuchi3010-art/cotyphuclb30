@@ -24,6 +24,8 @@ import {
   type ServerMessage,
   type TokenId,
   PROTOCOL_VERSION,
+  accountKey,
+  usernameSchema,
 } from '@cotyphu/shared';
 import { hideQuizAnswer, pickQuizQuestion } from './quiz.js';
 
@@ -313,6 +315,29 @@ export class RoomCore {
           if (snap.seats.some((s) => s.token === m.token))
             throw new UserError('Quân cờ này đã có người chọn');
           seat.token = m.token;
+        }
+        this.afterChange([]);
+        return;
+      }
+      case 'setName': {
+        const seat = this.requireSeat(conn);
+        if (snap.status !== 'lobby') throw new UserError('Chỉ đổi tên được ở sảnh chờ');
+        const raw = m.name.normalize('NFC').replace(/\s+/g, ' ').trim();
+        let name = conn.account?.name ?? seat.name;
+        if (raw) {
+          const r = usernameSchema.safeParse(raw);
+          if (!r.success)
+            throw new UserError(
+              r.error.issues[0]?.message.replace('Biệt danh', 'Tên') ?? 'Tên không hợp lệ',
+            );
+          name = r.data;
+        }
+        const key = accountKey(name);
+        if (snap.seats.some((s) => s.id !== seat.id && accountKey(s.name) === key))
+          throw new UserError('Tên này đã có người dùng trong phòng');
+        if (name !== seat.name) {
+          this.addLog(`${seat.name} đổi tên thành ${name}`);
+          seat.name = name;
         }
         this.afterChange([]);
         return;
