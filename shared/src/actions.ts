@@ -151,6 +151,8 @@ export type GameEvent =
       welfare: number;
       /** Hệ số an sinh (quy mô × cân đối) */
       welfareFactor?: number;
+      /** Hệ số kỳ (theo số người chơi) */
+      periodFactor?: number;
       /** Lãi vốn vay ODA */
       odaInterest?: number;
       balanced: boolean;

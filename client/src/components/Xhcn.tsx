@@ -316,7 +316,8 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           <li>+ Thu nhập hạ tầng.</li>
           <li>+ Trợ cấp Trung ương {formatMoney(XHCN.subsidy)} (nếu chưa Tự Chủ Tài Chính).</li>
           <li>
-            − Chi an sinh = {XHCN.welfare} × số kỳ × hệ số an sinh. Hệ số tăng{' '}
+            − Chi an sinh = {XHCN.welfare} × hệ số kỳ × hệ số an sinh. Hệ số kỳ bắt đầu từ 1 và mỗi
+            kỳ cộng thêm 1 (2–3 người chơi), 0,5 (4–5 người) hoặc 0,3 (6 người). Hệ số an sinh tăng{' '}
             {Math.round(XHCN.welfarePerProject * 100)}% mỗi dự án và{' '}
             {Math.round(XHCN.welfarePerLevel * 100)}% mỗi cấp nâng cấp; 3 ngành lệch nhau thì tăng
             thêm {Math.round(XHCN.welfarePerGap * 100)}% cho mỗi dự án chênh; 3 ngành bằng nhau thì
@@ -445,7 +446,7 @@ export function SettlementNotices() {
                     {e.infraIncome > 0 && <Row label="Thu nhập hạ tầng" v={e.infraIncome} />}
                     {e.subsidy > 0 && <Row label="Trợ cấp Trung ương" v={e.subsidy} />}
                     <Row
-                      label={`Chi an sinh (${XHCN.welfare} × kỳ ${e.k}${e.welfareFactor !== undefined ? ` × hệ số ${String(e.welfareFactor).replace('.', ',')}` : ''})`}
+                      label={`Chi an sinh (${XHCN.welfare} × ${e.periodFactor !== undefined ? `hệ số kỳ ${String(e.periodFactor).replace('.', ',')}` : `kỳ ${e.k}`}${e.welfareFactor !== undefined ? ` × hệ số ${String(e.welfareFactor).replace('.', ',')}` : ''})`}
                       v={-e.welfare}
                     />
                     {!!e.odaInterest && <Row label="Lãi vốn vay ODA" v={-e.odaInterest} />}

@@ -24,6 +24,8 @@ export const XHCN = {
   subsidy: 150,
   /** Chi an sinh = welfare × số thứ tự kỳ × hệ số quy mô × hệ số cân đối */
   welfare: 150,
+  /** Hệ số tăng an sinh mỗi kỳ theo số người chơi lúc đầu ván: 2–3 người 1; 4–5 người 0,5; 6 người 0,3 */
+  welfareStepByPlayers: { 2: 1, 3: 1, 4: 0.5, 5: 0.5, 6: 0.3 } as Record<number, number>,
   /** Hệ số quy mô: +5% mỗi dự án, +4% mỗi cấp nâng cấp */
   welfarePerProject: 0.03,
   welfarePerLevel: 0.02,
@@ -166,6 +168,8 @@ export interface Settlement {
   welfare: number;
   /** Hệ số an sinh (quy mô × cân đối) */
   welfareFactor: number;
+  /** Hệ số kỳ: 1 + bước × (k − 1), bước theo số người chơi */
+  periodFactor: number;
   /** Lãi vốn vay ODA phải trả kỳ này */
   odaInterest: number;
   balanced: boolean;
@@ -189,7 +193,7 @@ export function settlementFor(
   const infraIncome = XHCN.infraIncome * activeInfraCount(s, p.id);
   const subsidy = reformed ? 0 : XHCN.subsidy;
   const wf = welfareFactor(s, p.id);
-  const welfare = Math.round(XHCN.welfare * k * wf.factor);
+  const welfare = Math.round(XHCN.welfare * periodFactor(s, k) * wf.factor);
   const odaInterest = odaInterestOf(s, p.id);
   const net = Math.round(projectIncome + infraIncome + subsidy - welfare - odaInterest);
   return {
@@ -200,6 +204,7 @@ export function settlementFor(
     subsidy,
     welfare,
     welfareFactor: wf.factor,
+    periodFactor: periodFactor(s, k),
     odaInterest,
     balanced,
     reformed,
@@ -224,6 +229,17 @@ export function sellValue(s: GameState, pos: number): number {
   const price = ownable(pos).price;
   const upgrades = isProjectPos(pos) ? st.houses * upgradeCost(pos) : 0;
   return Math.round((price + upgrades) * XHCN.sellShare);
+}
+
+/** Bước tăng an sinh mỗi kỳ theo số người chơi lúc đầu ván */
+export function welfareStep(s: GameState): number {
+  const n = s.players.length;
+  return XHCN.welfareStepByPlayers[Math.min(6, Math.max(2, n))] ?? 1;
+}
+
+/** Hệ số kỳ của chi an sinh: kỳ 1 = 1, mỗi kỳ sau cộng thêm bước theo số người chơi */
+export function periodFactor(s: GameState, k: number): number {
+  return Math.round((1 + welfareStep(s) * Math.max(0, k - 1)) * 100) / 100;
 }
 
 /** Dự báo kỳ quyết toán tới */

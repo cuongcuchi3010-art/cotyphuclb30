@@ -971,6 +971,7 @@ function xhcnSettle(c: Ctx, p: PlayerState): void {
     subsidy: r.subsidy,
     welfare: r.welfare,
     welfareFactor: r.welfareFactor,
+    periodFactor: r.periodFactor,
     odaInterest: r.odaInterest,
     balanced: r.balanced,
     reformed: r.reformed,
