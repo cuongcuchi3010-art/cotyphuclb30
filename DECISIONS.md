@@ -478,3 +478,6 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 - `casinoHouseRoom` = tiền mặt nhà cái − tổng cược của người khác; `casinoBetLimit` = min(tiền mặt của mình, phần đó). Tổng cược cả bàn không vượt tiền mặt nhà cái, nên thua hết nhà cái vẫn trả đủ. Đổi cược của chính mình không tính cược cũ. Áp dụng cả Freestyle và Cờ Chủ tịch. Bảng cược hiện "Nhà cái còn trả được"; hết chỗ thì chỉ còn nút bỏ qua.
 - Cờ Chủ tịch: ô Sòng Bạc Tiền (7) và Đấu Trí (33) dùng ảnh `/tiles/casino-cash.svg`, `/tiles/casino-quiz.svg` như Freestyle (2D và 3D); các ô khác vẫn dùng emoji. Sửa nhãn 3D ô 4 / 38 (trước ghi "Trả 200 tỷ" theo bàn Cổ điển): "Nộp 10% tiền", "Nộp 100 tỷ".
 - Dự Án Trọng Điểm: hệ số phí ghé thăm chỉ ×2 hoặc ×3 (`XHCN.projectMultMax` = 3); Lễ Hội Cổ điển vẫn ×2–×4, Freestyle không đổi.
+
+## Cờ Chủ tịch: thẻ Biến Động "Hoán đổi danh phận"
+- Thẻ `xb17` (thêm cuối bộ Biến Động, nên chỉ số thẻ cũ không đổi): hiệu ứng `swapAssets`, đổi với một tỉnh khác chọn ngẫu nhiên. Ở Cờ Chủ tịch `doSwap` đổi cả tỉnh: tiền, ô, thẻ ra Thanh Tra, Tự Chủ Tài Chính, thuế (đang áp dụng, kỳ sau, chuỗi thuế cao), số kỳ quyết toán, vốn ODA (người vay). Bộ Biến Động còn 17 thẻ.

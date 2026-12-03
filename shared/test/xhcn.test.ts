@@ -54,10 +54,10 @@ describe('Cờ Chủ tịch: dữ liệu', () => {
     }
   });
 
-  it('mỗi bộ bài có đúng 16 thẻ XHCN, chế độ khác không thấy thẻ XHCN', () => {
+  it('Chỉ Thị 16 thẻ, Biến Động 17 thẻ XHCN; chế độ khác không thấy thẻ XHCN', () => {
     for (const deck of ['chance', 'chest'] as const) {
       const xi = deckIndices(deck, false, false, true);
-      expect(xi).toHaveLength(16);
+      expect(xi).toHaveLength(deck === 'chance' ? 17 : 16);
       expect(xi.every((i) => DECKS[deck][i]!.xhcn)).toBe(true);
       expect(deckIndices(deck, false).some((i) => DECKS[deck][i]!.xhcn)).toBe(false);
       expect(deckIndices(deck, true, true).some((i) => DECKS[deck][i]!.xhcn)).toBe(false);
@@ -231,6 +231,30 @@ describe('Cờ Chủ tịch: dừng ô', () => {
 });
 
 describe('Cờ Chủ tịch: thẻ', () => {
+  it('Hoán đổi danh phận: đổi cả tỉnh với một tỉnh khác chọn ngẫu nhiên', () => {
+    let s = xg();
+    own(s, 'p1', 6);
+    own(s, 'p2', 11, 5);
+    Object.assign(pl(s, 'p1'), { cash: 900, reformed: true, tax: 'high', settlements: 3 });
+    Object.assign(pl(s, 'p2'), { cash: 2000, tax: 'low', settlements: 1 });
+    s.current = 1;
+    ({ state: s } = act(s, 'p2', { type: 'bankLoan', amount: 300 }));
+    s.current = 0;
+    pl(s, 'p1').position = 15;
+    topCard(s, 'chance', card('chance', 'xb17'));
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [3, 4])); // 15 → 22
+    const a = pl(s, 'p1');
+    const b = pl(s, 'p2');
+    expect([a.cash, b.cash]).toEqual([2300, 900]);
+    expect(s.properties[11]!.owner).toBe('p1');
+    expect(s.properties[5]!.owner).toBe('p1');
+    expect(s.properties[6]!.owner).toBe('p2');
+    expect([!!a.reformed, !!b.reformed]).toEqual([false, true]);
+    expect([a.tax, b.tax]).toEqual(['low', 'high']);
+    expect([a.settlements, b.settlements]).toEqual([1, 3]);
+    expect(s.loans[0]!.borrower).toBe('p1');
+  });
+
   it('perSector, perProject, ifBalanced, ifUnbalanced, shareOfCash', () => {
     // Chỉ Thị ở ô 2 (từ 0 tung 1+1), Biến Động ở ô 22 (từ 15 tung 3+4)
     const chest = (id: string, setup: (s: ReturnType<typeof xg>) => void) => {

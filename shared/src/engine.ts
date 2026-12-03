@@ -2017,6 +2017,19 @@ function doSwap(c: Ctx, p: PlayerState, to: PlayerId): void {
     s.festivals = s.festivals.map((f) =>
       f.owner === p.id ? { ...f, owner: q.id } : f.owner === q.id ? { ...f, owner: p.id } : f,
     );
+  if (isXhcn(s)) {
+    // Cờ Chủ tịch (Hoán đổi danh phận): đổi cả tỉnh — Tự Chủ, thuế, số kỳ quyết toán, vốn ODA
+    [p.reformed, q.reformed] = [q.reformed, p.reformed];
+    [p.tax, q.tax] = [q.tax, p.tax];
+    [p.taxNext, q.taxNext] = [q.taxNext, p.taxNext];
+    [p.taxHighStreak, q.taxHighStreak] = [q.taxHighStreak, p.taxHighStreak];
+    [p.settlements, q.settlements] = [q.settlements, p.settlements];
+    for (const l of s.loans ?? []) {
+      if (!l.oda) continue;
+      if (l.borrower === p.id) l.borrower = q.id;
+      else if (l.borrower === q.id) l.borrower = p.id;
+    }
+  }
   s.mortgageChoices = s.mortgageChoices.filter((m) => m.playerId !== p.id && m.playerId !== q.id);
   s.buildPass = null;
   c.ev.push({ t: 'assetsSwapped', a: p.id, b: q.id });

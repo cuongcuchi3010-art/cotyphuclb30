@@ -170,7 +170,9 @@ function describeEventRaw(
           ? `${name(ev.playerId)} đang chọn nhà để đập…`
           : `${name(ev.playerId)} đang chọn ô đất để tặng…`;
     case 'assetsSwapped':
-      return `😈 ${name(ev.a)} hoán đổi toàn bộ tài sản với ${name(ev.b)}!`;
+      return xhcn
+        ? `🔄 Hoán đổi danh phận: ${name(ev.a)} và ${name(ev.b)} đổi toàn bộ tỉnh cho nhau!`
+        : `😈 ${name(ev.a)} hoán đổi toàn bộ tài sản với ${name(ev.b)}!`;
     case 'frozen':
       return `❄️ Băng giá! Nhà đất của ${name(ev.playerId)} bị đóng băng tới lượt ${ev.until}: không thu thuê, không xây nhà`;
     case 'frozenRent':

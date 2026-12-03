@@ -357,7 +357,7 @@ export const CHEST_CARDS: readonly Card[] = [
 ];
 
 /**
- * Cờ Chủ tịch. `chest` = Chỉ Thị Trung Ương (ô 2, 17), `chance` = Biến Động (ô 22, 36). Ô 7 Sòng Bạc Tiền, ô 33 Đấu Trí.
+ * Cờ Chủ tịch. `chest` = Chỉ Thị Trung Ương (ô 2, 17), `chance` = Biến Động (ô 22, 36), 17 thẻ. Ô 7 Sòng Bạc Tiền, ô 33 Đấu Trí.
  * Đặt SAU các thẻ cũ trong bộ bài để chỉ số thẻ của ván cũ đã lưu không đổi.
  */
 const x = (id: string, deck: DeckId, text: string, effect: CardEffect): Card => ({
@@ -477,6 +477,12 @@ export const XHCN_CHANCE_CARDS: readonly Card[] = [
     type: 'ifUnbalanced',
     amount: 120,
   }),
+  x(
+    'xb17',
+    'chance',
+    '🔄 Hoán đổi danh phận! Đổi toàn bộ tỉnh (ngân sách, dự án, hạ tầng, Tự Chủ Tài Chính, mức thuế, số kỳ quyết toán, vốn ODA) với một tỉnh khác được chọn ngẫu nhiên.',
+    { type: 'swapAssets' },
+  ),
 ];
 
 export const DECKS: Record<DeckId, readonly Card[]> = {
