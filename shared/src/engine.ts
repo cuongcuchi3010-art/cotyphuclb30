@@ -58,6 +58,7 @@ import {
   isBalanced,
   isProjectPos,
   isXhcn,
+  buysLeft,
   sectorCounts,
   sellValue as xhcnSellValue,
   upgradeCostFor as xhcnUpgradeCostFor,
@@ -620,8 +621,10 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       const pos = s.phase.pos;
       const price = ownable(pos).price;
       if (p.cash < price) fail('Không đủ tiền mua ô này');
+      if (buysLeft(s, p) === 0) fail(`Kỳ này đã mua đủ ${XHCN.earlyBuyLimit} ô`);
       p.cash -= price;
       getProp(s, pos).owner = p.id;
+      if (isXhcn(s)) p.periodBuys = (p.periodBuys ?? 0) + 1;
       c.ev.push({ t: 'buy', playerId: p.id, pos, price });
       setNeutral(s);
       // Freestyle: mua xong được xây ngay tới 4 nhà
@@ -969,6 +972,7 @@ function moveBy(c: Ctx, p: PlayerState, steps: number, byDice = false): void {
 /** Cờ Chủ tịch: qua / dừng Kho Bạc thì quyết toán một kỳ. Âm thì thành khoản nợ ngân hàng. */
 function xhcnSettle(c: Ctx, p: PlayerState): void {
   p.settlements = (p.settlements ?? 0) + 1;
+  p.periodBuys = 0;
   const r = settlementFor(c.s, p, p.settlements);
   c.ev.push({
     t: 'settlement',
@@ -1035,6 +1039,11 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
   if (isOwnable(sq)) {
     const st = getProp(s, pos);
     if (!st.owner) {
+      if (buysLeft(s, p) === 0) {
+        // Cờ Chủ tịch, 5 kỳ đầu: đã mua đủ ô trong kỳ này
+        c.ev.push({ t: 'buyLimit', playerId: p.id, pos, limit: XHCN.earlyBuyLimit });
+        return;
+      }
       s.phase = { kind: 'awaitBuy', pos };
       c.ev.push({ t: 'offer', playerId: p.id, pos });
       return;
@@ -2327,6 +2336,7 @@ function placeBid(c: Ctx, p: PlayerState, amount: number): void {
   if (amount < AUCTION_MIN_BID) fail(`Giá tối thiểu là ${AUCTION_MIN_BID} tr`);
   if (amount <= a.highBid) fail('Phải trả cao hơn giá hiện tại');
   if (amount > p.cash) fail('Không được trả quá số tiền mặt đang có');
+  if (buysLeft(s, p) === 0) fail(`Kỳ này đã mua đủ ${XHCN.earlyBuyLimit} ô`);
   a.highBid = amount;
   a.highBidder = p.id;
   a.seq++;
@@ -2342,6 +2352,7 @@ function closeAuction(c: Ctx): void {
     if (!w.bankrupt && w.cash >= a.highBid) {
       w.cash -= a.highBid;
       getProp(s, a.pos).owner = w.id;
+      if (isXhcn(s)) w.periodBuys = (w.periodBuys ?? 0) + 1;
       c.ev.push({ t: 'auctionWon', playerId: w.id, pos: a.pos, amount: a.highBid });
     } else {
       c.ev.push({ t: 'auctionNoBids', pos: a.pos });

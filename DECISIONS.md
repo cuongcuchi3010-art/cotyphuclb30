@@ -481,3 +481,7 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 
 ## Cờ Chủ tịch: thẻ Biến Động "Hoán đổi danh phận"
 - Thẻ `xb17` (thêm cuối bộ Biến Động, nên chỉ số thẻ cũ không đổi): hiệu ứng `swapAssets`, đổi với một tỉnh khác chọn ngẫu nhiên. Ở Cờ Chủ tịch `doSwap` đổi cả tỉnh: tiền, ô, thẻ ra Thanh Tra, Tự Chủ Tài Chính, thuế (đang áp dụng, kỳ sau, chuỗi thuế cao), số kỳ quyết toán, vốn ODA (người vay). Bộ Biến Động còn 17 thẻ.
+
+## Cờ Chủ tịch: 5 kỳ đầu mỗi kỳ mua tối đa 2 ô
+- `PlayerState.periodBuys` đếm số ô (dự án + hạ tầng) mua từ Trung Ương (mua khi dừng, thắng đấu giá) trong kỳ; về 0 ở mỗi lần quyết toán. Khi `settlements` < `XHCN.earlyBuyPeriods` (5) và đã mua `XHCN.earlyBuyLimit` (2) ô: dừng ô trống không có đề nghị mua (sự kiện `buyLimit`), không trả giá đấu giá. Giao dịch giữa các tỉnh không tính. Tab Tài sản hiện "còn mua được x/2 ô". PROTOCOL_VERSION 8.
+- Mô phỏng: 4 tỉnh ~42 vòng (tỉnh đầu sụp ~29, trước ~25), 2 tỉnh ~43, 6 tỉnh ~45.

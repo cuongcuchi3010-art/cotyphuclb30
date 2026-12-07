@@ -47,6 +47,9 @@ export const XHCN = {
   odaCommitSettlements: 3,
   /** Dự Án Trọng Điểm (ô 20): phí ghé thăm ×2 đến ×projectMultMax */
   projectMultMax: 3,
+  /** 5 kỳ quyết toán đầu: mỗi kỳ mỗi tỉnh mua tối đa 2 ô (dự án + hạ tầng) từ Trung Ương */
+  earlyBuyPeriods: 5,
+  earlyBuyLimit: 2,
   /** Đủ 3 ngành: thu nhập dự án × */
   balancedMult: 1.5,
   reformCost: 200,
@@ -271,6 +274,15 @@ export function periodFactor(s: GameState, k: number): number {
 /** Dự báo kỳ quyết toán tới */
 export function nextSettlement(s: GameState, p: PlayerState, reformed = !!p.reformed): Settlement {
   return settlementFor(s, p, (p.settlements ?? 0) + 1, reformed);
+}
+
+/**
+ * Số ô tỉnh còn được mua trong kỳ này (5 kỳ đầu, kỳ k = số lần quyết toán + 1).
+ * null = không giới hạn (đã qua 5 kỳ đầu hoặc không phải Cờ Chủ tịch).
+ */
+export function buysLeft(s: GameState, p: PlayerState): number | null {
+  if (!isXhcn(s) || (p.settlements ?? 0) >= XHCN.earlyBuyPeriods) return null;
+  return Math.max(0, XHCN.earlyBuyLimit - (p.periodBuys ?? 0));
 }
 
 /** Kỳ Tự Chủ Tài Chính của bot (3–6), cố định theo id để mô phỏng tái lập được */

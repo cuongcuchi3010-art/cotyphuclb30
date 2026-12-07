@@ -139,6 +139,8 @@ export interface PlayerState {
   taxNext?: TaxLevel;
   /** Cờ Chủ tịch: số kỳ liên tiếp giữ thuế cao (từ kỳ thứ 2 dân bất bình) */
   taxHighStreak?: number;
+  /** Cờ Chủ tịch: số ô (dự án + hạ tầng) đã mua từ Trung Ương trong kỳ quyết toán này */
+  periodBuys?: number;
 }
 
 /** Cờ Chủ tịch: mức thuế của tỉnh */

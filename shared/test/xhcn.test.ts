@@ -20,6 +20,7 @@ import {
   upgradeCost,
   upgradeCostFor,
   xhcnFee,
+  buysLeft,
   applyAction,
   seededRng,
   festivalMult,
@@ -159,6 +160,38 @@ describe('Cờ Chủ tịch: quyết toán', () => {
 });
 
 describe('Cờ Chủ tịch: dừng ô', () => {
+  it('5 kỳ đầu: mỗi kỳ chỉ mua tối đa 2 ô; quyết toán thì đếm lại; từ kỳ 6 không giới hạn', () => {
+    let s = xg();
+    const p = pl(s, 'p1');
+    p.periodBuys = 2;
+    expect(buysLeft(s, p)).toBe(0);
+    // Dừng ô trống (ô 6): không được đề nghị mua
+    const r = act(s, 'p1', { type: 'roll' }, [2, 4]);
+    expect(r.events).toContainEqual(expect.objectContaining({ t: 'buyLimit', pos: 6 }));
+    expect(r.state.phase.kind).not.toBe('awaitBuy');
+    expect(r.state.properties[6]!.owner).toBeNull();
+    // Mua được: đếm lên
+    s = xg();
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4]));
+    expect(s.phase.kind).toBe('awaitBuy');
+    ({ state: s } = act(s, 'p1', { type: 'buy' }));
+    expect(pl(s, 'p1').periodBuys).toBe(1);
+    expect(buysLeft(s, pl(s, 'p1'))).toBe(1);
+    // Quyết toán: đếm lại
+    const q = pl(s, 'p1');
+    Object.assign(q, { position: 36 });
+    s.phase = { kind: 'awaitRoll' };
+    s.rolled = false;
+    s.current = 0;
+    ({ state: s } = act(s, 'p1', { type: 'roll' }, [1, 3])); // → 0
+    expect(pl(s, 'p1').periodBuys).toBe(0);
+    // Đã quyết toán 5 kỳ: không giới hạn
+    pl(s, 'p1').settlements = 5;
+    pl(s, 'p1').periodBuys = 9;
+    expect(buysLeft(s, pl(s, 'p1'))).toBeNull();
+    expect(buysLeft(mkGame(2), pl(mkGame(2), 'p1'))).toBeNull();
+  });
+
   it('dừng lại dự án của mình: nâng đúng 1 cấp, tối đa cấp 3', () => {
     let s = xg();
     own(s, 'p1', 6);

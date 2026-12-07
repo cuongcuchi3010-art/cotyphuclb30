@@ -18,6 +18,7 @@ import {
   sectorCounts,
   upgradeCost,
   upgradeCostFor,
+  buysLeft,
   feeAt,
   xhcnSquare,
   type GameEvent,
@@ -127,6 +128,15 @@ export function TaxControl() {
         và giá nâng cấp. Giữ thuế Cao từ kỳ thứ 2 liên tiếp: dân bất bình, an sinh{' '}
         {pct(XHCN.taxUnrestWelfare)}.
       </div>
+      {buysLeft(game, p) !== null && (
+        <div className="mt-2 rounded-xl bg-black/5 px-2 py-1.5 text-xs dark:bg-white/10">
+          🛒 Kỳ {(p.settlements ?? 0) + 1}/{XHCN.earlyBuyPeriods}: còn mua được{' '}
+          <b>
+            {buysLeft(game, p)}/{XHCN.earlyBuyLimit}
+          </b>{' '}
+          ô (dự án + hạ tầng). Từ kỳ {XHCN.earlyBuyPeriods + 1} không giới hạn.
+        </div>
+      )}
     </div>
   );
 }
@@ -373,6 +383,10 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           <li>
             4 ô hạ tầng (Cảng Biển, Ga, Sân Bay, Cao Tốc): giá 200, thu nhập {XHCN.infraIncome} mỗi
             kỳ, phí = {XHCN.infraFeePer} × số hạ tầng chủ đang có.
+          </li>
+          <li>
+            {XHCN.earlyBuyPeriods} kỳ đầu: mỗi kỳ chỉ mua tối đa {XHCN.earlyBuyLimit} ô (dự án + hạ
+            tầng). Giao dịch giữa các tỉnh không tính.
           </li>
         </ul>
       </div>

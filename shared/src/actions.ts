@@ -167,6 +167,8 @@ export type GameEvent =
     }
   /** Cờ Chủ tịch: cam kết ODA đạt (có thêm hạ tầng) / bị thu hồi (quá hạn) */
   | { t: 'odaCommitMet'; playerId: PlayerId }
+  /** Cờ Chủ tịch: đã mua đủ số ô cho phép trong kỳ (5 kỳ đầu) */
+  | { t: 'buyLimit'; playerId: PlayerId; pos: number; limit: number }
   | { t: 'projectSold'; playerId: PlayerId; pos: number; amount: number }
   | { t: 'taxSet'; playerId: PlayerId; level: TaxLevel }
   | { t: 'odaRecalled'; playerId: PlayerId; amount: number }
