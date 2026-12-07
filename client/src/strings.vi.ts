@@ -178,6 +178,9 @@ export const S = {
     offerTitle: 'Mua ô này?',
     buyLimitFull: (n: number) =>
       `Kỳ này bạn đã mua đủ ${n}/${n} ô (5 kỳ đầu). Giao dịch bớt ô cho tỉnh khác để mua tiếp.`,
+    buyLimitTrade: '🤝 Giao dịch bớt ô ngay',
+    buyLimitWaiting: (name: string) =>
+      `Đang chờ ${name} trả lời đề nghị giao dịch… Chấp nhận xong là mua được ô này.`,
     offerNotEnough: 'Không đủ tiền mặt — có thể thế chấp ô khác, hoặc bỏ qua để đấu giá.',
     spectating: 'Bạn đang xem',
     bankrupt: 'Đã phá sản',

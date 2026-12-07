@@ -53,7 +53,7 @@ export function Prompts() {
 }
 
 function BuyPrompt() {
-  const { game, me } = useGame();
+  const { room, game, me } = useGame();
   const act = useStore((s) => s.act);
   const setTab = useStore((s) => s.setTab);
   const setSheet = useStore((s) => s.setSheet);
@@ -61,9 +61,20 @@ function BuyPrompt() {
   const ph = game?.phase;
   const isMine = !!game && ph?.kind === 'awaitBuy' && game.players[game.current]!.id === me;
   const pos = ph?.kind === 'awaitBuy' ? ph.pos : -1;
+  const left =
+    game && me
+      ? buysLeft(
+          game,
+          game.players.find((p) => p.id === me)!,
+        )
+      : null;
   useEffect(() => {
     setHidden(false);
   }, [pos, game?.turn]);
+  // Cờ Chủ tịch: giao dịch bớt ô xong (hết 2/2) thì hiện lại bảng mua
+  useEffect(() => {
+    if (left !== null && left > 0) setHidden(false);
+  }, [left]);
   if (!game || !isMine || pos < 0) return null;
   const sq = ownable(pos);
   const meP = game.players.find((p) => p.id === me)!;
@@ -88,8 +99,26 @@ function BuyPrompt() {
           Tiền mặt của bạn: <b>{formatMoney(meP.cash)}</b>
         </div>
         {full && (
-          <div className="mt-2 text-sm font-semibold text-son">
-            {S.game.buyLimitFull(XHCN.earlyBuyLimit)}
+          <div className="mt-3 rounded-2xl bg-son/10 p-3 text-sm">
+            <div className="font-semibold text-son">{S.game.buyLimitFull(XHCN.earlyBuyLimit)}</div>
+            {game.trades
+              .filter((t) => t.from === me)
+              .map((t) => (
+                <div key={t.id} className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                  ⏳ {S.game.buyLimitWaiting(room ? nameOf(room, t.to) : '')}
+                </div>
+              ))}
+            <Btn
+              variant="gold"
+              className="mt-2 w-full"
+              onClick={() => {
+                setHidden(true);
+                setTab('trade');
+                setSheet(true);
+              }}
+            >
+              {S.game.buyLimitTrade}
+            </Btn>
           </div>
         )}
         {!enough && <div className="mt-2 text-sm text-son">{S.game.offerNotEnough}</div>}

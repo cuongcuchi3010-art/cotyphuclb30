@@ -540,7 +540,9 @@ export class RoomCore {
 
   private deadlineKeyFor(g: GameState): string {
     const actor = actingPlayer(g) ?? '-';
-    return `${g.phase.kind}:${actor}:${g.turn}:${g.doublesCount}:${g.rolled}:${g.auction?.seq ?? ''}:${g.auction?.pos ?? ''}:${g.casino?.stage ?? ''}:${g.casino?.round ?? ''}:${g.quiz?.stage ?? ''}`;
+    // Cờ Chủ tịch: giao dịch bớt ô (đủ 2/2) xong thì đếm lại giờ để kịp mua ô đang đứng
+    const buys = g.phase.kind === 'awaitBuy' ? (g.players[g.current]?.periodBuys ?? 0) : '';
+    return `${g.phase.kind}:${actor}:${g.turn}:${g.doublesCount}:${g.rolled}:${buys}:${g.auction?.seq ?? ''}:${g.auction?.pos ?? ''}:${g.casino?.stage ?? ''}:${g.casino?.round ?? ''}:${g.quiz?.stage ?? ''}`;
   }
 
   private updateDeadline(now: number): void {
