@@ -2713,6 +2713,17 @@ export function validateTrade(s: GameState, t: Omit<Trade, 'id' | 'createdTurn'>
     return `${a.name} không đủ tiền trả phí 10% cho ô thế chấp`;
   if (bCashAfter < feesFor(s, t.give.properties))
     return `${b.name} không đủ tiền trả phí 10% cho ô thế chấp`;
+  // Cờ Chủ tịch, 5 kỳ đầu: nhận ô qua giao dịch cũng tính lượt, không được vượt giới hạn kỳ
+  const over = (p: PlayerState, got: number, gave: number) =>
+    buysLeft(s, p) !== null &&
+    got > gave &&
+    Math.max(0, (p.periodBuys ?? 0) - gave) + got > XHCN.earlyBuyLimit;
+  for (const [p, got, gave] of [
+    [a, t.take.properties.length, t.give.properties.length],
+    [b, t.give.properties.length, t.take.properties.length],
+  ] as const)
+    if (over(p, got, gave))
+      return `${p.name} đã đủ ${XHCN.earlyBuyLimit}/${XHCN.earlyBuyLimit} ô trong kỳ này (5 kỳ đầu), không nhận thêm ô được`;
   return null;
 }
 
@@ -2763,9 +2774,11 @@ function acceptTrade(c: Ctx, p: PlayerState, id: string): void {
   const transfer = (from: PlayerState, to: PlayerState, side: TradeSide) => {
     from.cash -= side.cash;
     to.cash += side.cash;
-    // Cờ Chủ tịch: giao ô cho tỉnh khác thì số ô đã mua trong kỳ giảm xuống
-    if (isXhcn(s) && side.properties.length > 0)
+    // Cờ Chủ tịch: giao ô đi thì số ô trong kỳ giảm, nhận ô về thì tăng (mỗi ô 1 lượt)
+    if (isXhcn(s) && side.properties.length > 0) {
       from.periodBuys = Math.max(0, (from.periodBuys ?? 0) - side.properties.length);
+      to.periodBuys = (to.periodBuys ?? 0) + side.properties.length;
+    }
     for (const pos of side.properties) {
       const st = s.properties[pos]!;
       st.owner = to.id;

@@ -182,6 +182,18 @@ describe('Cờ Chủ tịch: dừng ô', () => {
     t = offer.state;
     ({ state: t } = act(t, 'p2', { type: 'acceptTrade', id: t.trades[0]!.id }));
     expect(pl(t, 'p1').periodBuys).toBe(1);
+    expect(pl(t, 'p2').periodBuys).toBe(1); // nhận ô qua giao dịch cũng tính 1 lượt
+    // Tỉnh đã đủ 2/2 thì không nhận thêm ô qua giao dịch được
+    pl(t, 'p2').periodBuys = 2;
+    expect(() =>
+      act(t, 'p1', {
+        type: 'proposeTrade',
+        to: 'p2',
+        give: { cash: 0, properties: [3], jailCards: 0 },
+        take: { cash: 50, properties: [], jailCards: 0 },
+      }),
+    ).toThrow('không nhận thêm');
+    pl(t, 'p2').periodBuys = 1;
     ({ state: t } = act(t, 'p1', { type: 'buy' }));
     expect(t.properties[6]!.owner).toBe('p1');
     expect(buysLeft(t, pl(t, 'p1'))).toBe(0);

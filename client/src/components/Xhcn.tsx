@@ -134,8 +134,8 @@ export function TaxControl() {
           <b>
             {buysLeft(game, p)}/{XHCN.earlyBuyLimit}
           </b>{' '}
-          ô (dự án + hạ tầng). Giao ô cho tỉnh khác thì được mua thêm. Từ kỳ{' '}
-          {XHCN.earlyBuyPeriods + 1} không giới hạn.
+          ô (dự án + hạ tầng, tính cả ô nhận qua giao dịch). Giao ô cho tỉnh khác thì được mua thêm.
+          Từ kỳ {XHCN.earlyBuyPeriods + 1} không giới hạn.
         </div>
       )}
     </div>
@@ -387,8 +387,8 @@ export function XhcnRules({ rules }: { rules: Rules }) {
           </li>
           <li>
             {XHCN.earlyBuyPeriods} kỳ đầu: mỗi kỳ chỉ mua tối đa {XHCN.earlyBuyLimit} ô (dự án + hạ
-            tầng). Đủ rồi thì giao dịch bớt ô cho tỉnh khác (mỗi ô giao đi được mua thêm 1) để mua
-            tiếp.
+            tầng). Nhận ô qua giao dịch cũng tính 1 lượt; đủ rồi thì giao bớt ô cho tỉnh khác (mỗi ô
+            giao đi được mua thêm 1) để mua tiếp.
           </li>
         </ul>
       </div>

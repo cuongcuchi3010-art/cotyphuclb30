@@ -16,7 +16,7 @@ Mọi con số nằm ở `shared/src/xhcn/rules.ts` (`XHCN`).
    - \+ trợ cấp Trung ương 150 (chỉ khi chưa Tự Chủ Tài Chính).
    - − chi an sinh 60 × k × (1 + 10% × số dự án + 7% × tổng cấp nâng cấp).
    - Dương thì cộng tiền. Âm thì thành khoản nợ ngân hàng (lý do `settlement`), thiếu thì vào Gom tiền.
-   - **5 kỳ đầu** (trước lần quyết toán thứ 5): mỗi kỳ mỗi tỉnh chỉ mua tối đa **2 ô** (dự án + hạ tầng) từ Trung Ương; đủ 2/2 mà dừng ở ô trống thì được báo; giao dịch ô cho tỉnh khác để giảm số đếm (mỗi ô giao đi −1) rồi mua tiếp. Nhận ô qua giao dịch không tính.
+   - **5 kỳ đầu** (trước lần quyết toán thứ 5): mỗi kỳ mỗi tỉnh chỉ mua tối đa **2 ô** (dự án + hạ tầng) từ Trung Ương; đủ 2/2 mà dừng ở ô trống thì được báo; giao dịch ô cho tỉnh khác để giảm số đếm (mỗi ô giao đi −1) rồi mua tiếp. Nhận ô qua giao dịch cũng tính (mỗi ô +1); giao dịch làm một tỉnh vượt 2/2 thì không được.
 4. **Đủ 3 ngành**: có ít nhất 1 dự án không thế chấp ở mỗi ngành.
 5. **Tự Chủ Tài Chính**: hành động `reform` trong lượt mình, trước khi tung (pha `awaitRoll`). Tốn 200 tỷ, một lần, không quay lại.
 6. **Thiếu tiền**: Gom tiền như cũ: bán cấp (nhận 50% giá nâng) và thế chấp (50% giá). Cộng lại đúng 50% vốn đã bỏ vào,
