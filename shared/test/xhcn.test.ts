@@ -160,16 +160,31 @@ describe('Cờ Chủ tịch: quyết toán', () => {
 });
 
 describe('Cờ Chủ tịch: dừng ô', () => {
-  it('5 kỳ đầu: mỗi kỳ chỉ mua tối đa 2 ô; quyết toán thì đếm lại; từ kỳ 6 không giới hạn', () => {
+  it('5 kỳ đầu: mỗi kỳ mua tối đa 2 ô, giao dịch bớt ô thì mua tiếp; quyết toán đếm lại; từ kỳ 6 không giới hạn', () => {
     let s = xg();
     const p = pl(s, 'p1');
     p.periodBuys = 2;
     expect(buysLeft(s, p)).toBe(0);
-    // Dừng ô trống (ô 6): không được đề nghị mua
+    own(s, 'p1', 1, 3);
+    // Dừng ô trống (ô 6): vẫn có đề nghị mua, báo đủ 2/2, bấm mua thì bị chặn
     const r = act(s, 'p1', { type: 'roll' }, [2, 4]);
     expect(r.events).toContainEqual(expect.objectContaining({ t: 'buyLimit', pos: 6 }));
-    expect(r.state.phase.kind).not.toBe('awaitBuy');
-    expect(r.state.properties[6]!.owner).toBeNull();
+    expect(r.state.phase.kind).toBe('awaitBuy');
+    expect(() => act(r.state, 'p1', { type: 'buy' })).toThrow('2/2');
+    // Giao 1 ô cho tỉnh khác: số ô đã mua giảm xuống, mua được
+    let t = r.state;
+    const offer = act(t, 'p1', {
+      type: 'proposeTrade',
+      to: 'p2',
+      give: { cash: 0, properties: [1], jailCards: 0 },
+      take: { cash: 50, properties: [], jailCards: 0 },
+    });
+    t = offer.state;
+    ({ state: t } = act(t, 'p2', { type: 'acceptTrade', id: t.trades[0]!.id }));
+    expect(pl(t, 'p1').periodBuys).toBe(1);
+    ({ state: t } = act(t, 'p1', { type: 'buy' }));
+    expect(t.properties[6]!.owner).toBe('p1');
+    expect(buysLeft(t, pl(t, 'p1'))).toBe(0);
     // Mua được: đếm lên
     s = xg();
     ({ state: s } = act(s, 'p1', { type: 'roll' }, [2, 4]));

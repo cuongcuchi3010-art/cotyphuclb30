@@ -15,7 +15,7 @@ import {
   liquidationValue,
   totalOwed,
 } from './engine.js';
-import { XHCN, botReformAt, isXhcn, sectorCounts, sectorOf } from './xhcn/rules.js';
+import { XHCN, botReformAt, buysLeft, isXhcn, sectorCounts, sectorOf } from './xhcn/rules.js';
 import type { GameState, PlayerId, Rng, TaxLevel } from './types.js';
 
 export interface Plan {
@@ -102,6 +102,7 @@ export function botDecision(s: GameState, botId: PlayerId): Plan | null {
       return { by: botId, action: { type: 'roll' } };
     case 'awaitBuy': {
       const price = ownable(ph.pos).price;
+      if (buysLeft(s, me) === 0) return { by: botId, action: { type: 'decline' } };
       // Cờ Chủ tịch: ưu tiên đủ 3 ngành (thu nhập ×1,5) — chưa đủ thì không mua thêm ngành đã có
       const sec = xhcn ? sectorOf(ph.pos) : null;
       if (sec) {

@@ -170,7 +170,7 @@ function describeEventRaw(
           ? `${name(ev.playerId)} đang chọn nhà để đập…`
           : `${name(ev.playerId)} đang chọn ô đất để tặng…`;
     case 'buyLimit':
-      return `🚫 ${name(ev.playerId)} đã mua đủ ${ev.limit} ô trong kỳ này (5 kỳ đầu), không mua được ${sq(ev.pos)}.`;
+      return `🛒 ${name(ev.playerId)} đã mua đủ ${ev.limit}/${ev.limit} ô trong kỳ này (5 kỳ đầu): muốn mua ${sq(ev.pos)} thì giao dịch bớt ô cho tỉnh khác.`;
     case 'assetsSwapped':
       return xhcn
         ? `🔄 Hoán đổi danh phận: ${name(ev.a)} và ${name(ev.b)} đổi toàn bộ tỉnh cho nhau!`

@@ -18,6 +18,8 @@ import {
   type LoanOffer,
   type Trade,
   type TradeSide,
+  XHCN,
+  buysLeft,
 } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { useStore } from '../store';
@@ -66,6 +68,7 @@ function BuyPrompt() {
   const sq = ownable(pos);
   const meP = game.players.find((p) => p.id === me)!;
   const enough = meP.cash >= sq.price;
+  const full = buysLeft(game, meP) === 0;
   const color = sq.kind === 'street' ? GROUPS[sq.group].color : sq.brandColor;
   return (
     <Modal open={!hidden}>
@@ -84,9 +87,14 @@ function BuyPrompt() {
         <div className="mt-1 text-sm">
           Tiền mặt của bạn: <b>{formatMoney(meP.cash)}</b>
         </div>
+        {full && (
+          <div className="mt-2 text-sm font-semibold text-son">
+            {S.game.buyLimitFull(XHCN.earlyBuyLimit)}
+          </div>
+        )}
         {!enough && <div className="mt-2 text-sm text-son">{S.game.offerNotEnough}</div>}
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Btn big disabled={!enough} onClick={() => act({ type: 'buy' })}>
+          <Btn big disabled={!enough || full} onClick={() => act({ type: 'buy' })}>
             {S.game.buy(formatMoney(sq.price))}
           </Btn>
           <Btn big variant="ghost" onClick={() => act({ type: 'decline' })}>

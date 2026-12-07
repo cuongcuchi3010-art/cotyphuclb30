@@ -621,7 +621,10 @@ function applyPlayer(c: Ctx, p: PlayerState, a: PlayerAction): void {
       const pos = s.phase.pos;
       const price = ownable(pos).price;
       if (p.cash < price) fail('Không đủ tiền mua ô này');
-      if (buysLeft(s, p) === 0) fail(`Kỳ này đã mua đủ ${XHCN.earlyBuyLimit} ô`);
+      if (buysLeft(s, p) === 0)
+        fail(
+          `Kỳ này đã mua đủ ${XHCN.earlyBuyLimit}/${XHCN.earlyBuyLimit} ô. Giao dịch bớt ô cho tỉnh khác để mua tiếp`,
+        );
       p.cash -= price;
       getProp(s, pos).owner = p.id;
       if (isXhcn(s)) p.periodBuys = (p.periodBuys ?? 0) + 1;
@@ -1039,11 +1042,9 @@ function landOn(c: Ctx, p: PlayerState, ctx: RentContext): void {
   if (isOwnable(sq)) {
     const st = getProp(s, pos);
     if (!st.owner) {
-      if (buysLeft(s, p) === 0) {
-        // Cờ Chủ tịch, 5 kỳ đầu: đã mua đủ ô trong kỳ này
+      // Cờ Chủ tịch, 5 kỳ đầu: đã mua đủ ô trong kỳ thì báo; giao dịch bớt ô cho tỉnh khác để mua được
+      if (buysLeft(s, p) === 0)
         c.ev.push({ t: 'buyLimit', playerId: p.id, pos, limit: XHCN.earlyBuyLimit });
-        return;
-      }
       s.phase = { kind: 'awaitBuy', pos };
       c.ev.push({ t: 'offer', playerId: p.id, pos });
       return;
@@ -2762,6 +2763,9 @@ function acceptTrade(c: Ctx, p: PlayerState, id: string): void {
   const transfer = (from: PlayerState, to: PlayerState, side: TradeSide) => {
     from.cash -= side.cash;
     to.cash += side.cash;
+    // Cờ Chủ tịch: giao ô cho tỉnh khác thì số ô đã mua trong kỳ giảm xuống
+    if (isXhcn(s) && side.properties.length > 0)
+      from.periodBuys = Math.max(0, (from.periodBuys ?? 0) - side.properties.length);
     for (const pos of side.properties) {
       const st = s.properties[pos]!;
       st.owner = to.id;

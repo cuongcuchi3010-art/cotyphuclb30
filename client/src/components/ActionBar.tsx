@@ -6,6 +6,8 @@ import {
   maxFestivals,
   ownable,
   square,
+  XHCN,
+  buysLeft,
 } from '@cotyphu/shared';
 import { S } from '../strings.vi';
 import { PowerRollButton } from './PowerRoll';
@@ -155,7 +157,12 @@ export function ActionBar() {
     const sq = ownable(ph.pos);
     return (
       <div className="grid w-full grid-cols-2 gap-1.5">
-        <Btn className={B} disabled={meP.cash < sq.price} onClick={() => act({ type: 'buy' })}>
+        <Btn
+          className={B}
+          disabled={meP.cash < sq.price || buysLeft(game, meP) === 0}
+          title={buysLeft(game, meP) === 0 ? S.game.buyLimitFull(XHCN.earlyBuyLimit) : undefined}
+          onClick={() => act({ type: 'buy' })}
+        >
           {S.game.buy(formatMoney(sq.price))}
         </Btn>
         <Btn className={B} variant="ghost" onClick={() => act({ type: 'decline' })}>

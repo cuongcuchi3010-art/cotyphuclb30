@@ -485,3 +485,4 @@ Chế độ thứ 3 (`rules.mode = 'xhcn'`). Luật đã chốt ở `docs/xhcn/L
 ## Cờ Chủ tịch: 5 kỳ đầu mỗi kỳ mua tối đa 2 ô
 - `PlayerState.periodBuys` đếm số ô (dự án + hạ tầng) mua từ Trung Ương (mua khi dừng, thắng đấu giá) trong kỳ; về 0 ở mỗi lần quyết toán. Khi `settlements` < `XHCN.earlyBuyPeriods` (5) và đã mua `XHCN.earlyBuyLimit` (2) ô: dừng ô trống không có đề nghị mua (sự kiện `buyLimit`), không trả giá đấu giá. Giao dịch giữa các tỉnh không tính. Tab Tài sản hiện "còn mua được x/2 ô". PROTOCOL_VERSION 8.
 - Mô phỏng: 4 tỉnh ~42 vòng (tỉnh đầu sụp ~29, trước ~25), 2 tỉnh ~43, 6 tỉnh ~45.
+- Sửa theo góp ý: đủ 2/2 vẫn có đề nghị mua (kèm sự kiện `buyLimit` và dòng báo trên bảng mua, nút Mua bị khoá); giao ô cho tỉnh khác qua giao dịch thì `periodBuys` giảm theo số ô giao đi, rồi mua tiếp trong cùng lượt nếu giao dịch được chấp nhận trước khi hết giờ. Nhận ô qua giao dịch không tăng số đếm. Bot đủ 2/2 thì bỏ qua.
