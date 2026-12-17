@@ -17,7 +17,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['client/**/*.tsx', 'clb30/apps/web/**/*.tsx'],
+    files: ['client/**/*.tsx'],
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
