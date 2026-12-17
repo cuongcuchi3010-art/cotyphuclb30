@@ -20,6 +20,7 @@ import {
 } from '@clb30/engine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, initial, tileName } from './Board';
+import { Board3D } from './Board3D';
 import { describe, vi } from './content/vi';
 import { clock, money } from './format';
 import { Die } from './ui';
@@ -38,6 +39,14 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
   const { game, busy, dispatch } = g;
   const [info, setInfo] = useState<number | null>(null);
   const [showRules, setShowRules] = useState(false);
+  const [view, setView] = useState<'3d' | '2d'>(
+    () => (localStorage.getItem('clb30.view') as '3d' | '2d' | null) ?? '3d',
+  );
+  const toggleView = () => {
+    const v = view === '3d' ? '2d' : '3d';
+    setView(v);
+    localStorage.setItem('clb30.view', v);
+  };
 
   const cur = currentPlayer(game);
   const human = !cur.bot && game.phase.kind !== 'gameOver';
@@ -125,9 +134,14 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
           ←
         </button>
         <span className="clock">{gameLeft !== null && `⏱ ${clock(gameLeft)}`}</span>
-        <button className="ghost" onClick={() => setShowRules(true)}>
-          {vi.game.rulesOfGame}
-        </button>
+        <span className="row">
+          <button className="ghost" onClick={toggleView} title={vi.game.viewTitle}>
+            {view === '3d' ? '2D' : '3D'}
+          </button>
+          <button className="ghost" onClick={() => setShowRules(true)}>
+            {vi.game.rulesOfGame}
+          </button>
+        </span>
       </div>
 
       <div className="players">
@@ -158,7 +172,11 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
         ))}
       </div>
 
-      <Board game={game} pos={g.pos} selectable={selectable} onTile={onTile} center={center} />
+      {view === '3d' ? (
+        <Board3D game={game} pos={g.pos} selectable={selectable} onTile={onTile} center={center} />
+      ) : (
+        <Board game={game} pos={g.pos} selectable={selectable} onTile={onTile} center={center} />
+      )}
 
       <div className="actions">
         {human ? (

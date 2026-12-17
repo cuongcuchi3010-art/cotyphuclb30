@@ -104,6 +104,7 @@ export const vi = {
       blackout: (n: number) => `Cúp điện còn ${n} lượt`,
     },
     menu: 'Menu',
+    viewTitle: 'Đổi kiểu bàn: 3D đẹp / 2D nhẹ máy',
     rulesOfGame: 'Luật của ván này',
     leave: 'Rời ván',
     confirmLeave: 'Rời ván này?',

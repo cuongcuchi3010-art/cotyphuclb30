@@ -661,14 +661,14 @@ select {
   border-radius: 22%;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  padding: 14%;
+  padding: 9%;
   box-shadow:
     inset 0 -4px 0 #d8d2c4,
     0 4px 10px rgb(0 0 0 / 0.2);
 }
 
 .die .pip {
-  width: 70%;
+  width: 64%;
   aspect-ratio: 1;
   margin: auto;
   border-radius: 50%;
@@ -935,4 +935,58 @@ select {
 
 .icon {
   font-size: 1.2rem;
+}
+
+/* ---------- Bàn 3D ---------- */
+
+.board3d {
+  position: relative;
+  width: min(100%, 760px);
+  aspect-ratio: 1 / 1.02;
+  max-height: calc(100dvh - 250px);
+  min-height: 320px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #2a5d57, #0c2526 75%);
+  touch-action: manipulation;
+}
+
+.board3d canvas {
+  display: block;
+}
+
+.center3d {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 30%;
+  bottom: 24%;
+  pointer-events: none;
+}
+
+.center3d .center-inner {
+  color: #eef3f1;
+  gap: 4px;
+}
+
+.center3d .center-logo {
+  color: #ffc857;
+}
+
+.center3d .center-logo b {
+  color: #fff;
+}
+
+.center3d .turn {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  filter: brightness(1.4);
+}
+
+.center3d .log {
+  color: #cfe0dc;
+}
+
+.center3d .log li:last-child {
+  color: #fff;
 }
