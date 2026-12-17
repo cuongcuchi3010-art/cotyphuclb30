@@ -220,7 +220,6 @@ function useToast(log: GameEvent[], who: (id: string) => string, tile: (i: numbe
     setToast({ ...t, id: Date.now() });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 1800);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [log]);
   useEffect(() => () => clearTimeout(timer.current), []);
   return toast;
