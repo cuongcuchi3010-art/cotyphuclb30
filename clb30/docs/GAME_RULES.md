@@ -1,10 +1,10 @@
-# Chế độ CLB30: luật chơi (bản nháp chờ chốt)
+# Cờ Tỷ Phú CLB30 (app mới): luật chơi
 
-Chế độ chơi thứ 4 của Cờ Tỷ Phú CLB30, đứng cạnh `classic`, `freestyle`, `xhcn`, mã chế độ `clb30`.
+App riêng trong thư mục `clb30/` của repo (không đụng app 3 chế độ đang chạy ở gốc repo).
 Nguồn: lệnh "Cờ Tỷ Phú CLB30 – Phase 2". Chỉ lấy **cơ chế**; tên ô, chữ, hình, âm thanh đều tự đặt cho CLB30.
-Những chỗ đánh dấu **[CẦN CHỐT]** là đề xuất mặc định, chưa code cho tới khi chủ dự án duyệt.
+Đã chốt (17/12/2026): bàn 32 ô, bản đồ đầu tiên Sài Gòn, Khiên chỉ chặn thẻ tấn công, dùng tên riêng và thang Cúp như dưới đây.
 
-Mọi con số dưới đây là bản chơi thử, gom ở `shared/src/clb30/economy.ts` để chỉnh sau khi mô phỏng bot.
+Mọi con số dưới đây là bản chơi thử, gom ở `packages/engine/src/economy.ts` để chỉnh sau khi mô phỏng bot.
 Tiền hiển thị theo đơn vị **k** (nghìn): `300k`, `1.200k`.
 
 ---
@@ -19,7 +19,7 @@ Tiền hiển thị theo đơn vị **k** (nghìn): `300k`, `1.200k`.
 
 ## 2. Bàn cờ
 
-**[CẦN CHỐT]** 32 ô: 4 góc + 7 ô mỗi cạnh.
+32 ô: 4 góc + 7 ô mỗi cạnh.
 
 | Ô   | Cạnh 1 (1–7) | Cạnh 2 (9–15) | Cạnh 3 (17–23) | Cạnh 4 (25–31) |
 | --- | ------------ | ------------- | -------------- | -------------- |
@@ -35,9 +35,9 @@ Tiền hiển thị theo đơn vị **k** (nghìn): `300k`, `1.200k`.
 - 20 thành phố chia 8 nhóm màu: mỗi cạnh có 1 nhóm 2 ô + 1 nhóm 3 ô.
 - 4 Homestay (Resort), mỗi cạnh 1. 3 ô Vận may (Cơ hội), 1 ô Đóng quỹ (Thuế).
 - Mỗi cạnh có đúng 6 ô mua được (5 thành phố + 1 Homestay): đây là điều kiện "thắng một cạnh".
-- Bản đồ là dữ liệu (`shared/src/clb30/maps/*.ts`): cùng khung trên, khác tên ô, màu, giá.
+- Bản đồ là dữ liệu (`packages/engine/src/maps/*.ts`): cùng khung trên, khác tên ô, màu, giá.
 
-**Tên riêng đề xuất [CẦN CHỐT]** (để trong file chữ, không viết cứng trong luật):
+**Tên riêng** (để trong file chữ, không viết cứng trong luật):
 
 | Cơ chế                    | Tên CLB30 đề xuất |
 | ------------------------- | ----------------- |
@@ -81,10 +81,11 @@ Cấp: Đất → Nhà 1 → Nhà 2 → Nhà 3 → Hotel.
   - Thành phố: theo cấp nhà; chủ giữ trọn nhóm màu thì thuê cả nhóm ×2.
   - Homestay: theo số Homestay chủ đang giữ (1/2/3).
 - Hệ số nhân dồn: `thuê = thuê gốc × 2 (nếu trọn nhóm) × 1,5 (nếu có Tiệc) × hệ số Cúp (nếu đang đăng cai)`.
+- Mọi khoản thuê làm tròn lên bội số 10k.
 - **Mua lại:** trả thuê xong, người dừng được mua ô đó với giá **2 × tổng đầu tư của chủ** (đất + nhà), giữ nguyên nhà. Chủ không được từ chối.
   - Không mua lại được Hotel và Homestay.
   - Mua lại xong được xây thêm nếu đủ điều kiện (theo vòng của người mua).
-  - Ô mua lại giữ nguyên Tiệc và đăng cai Cúp (đăng cai đi theo ô, không theo người).
+  - Ô mua lại mất Tiệc và Cúp điện; giữ đăng cai Cúp (đăng cai đi theo ô).
 - Ô đang bị **Cúp điện** không thu thuê.
 
 ## 6. Ô đặc biệt
@@ -94,19 +95,19 @@ Cấp: Đất → Nhà 1 → Nhà 2 → Nhà 3 → Hotel.
 - **Ô bay:** dừng ở đây là hết lượt ngay, kể cả vừa ra đôi. Lượt sau trả **50k** và chọn bay tới 1 ô chưa có chủ hoặc ô của mình (không bay tới góc). Bay qua Xuất phát vẫn nhận lương. Xử lý ô đó rồi tung tiếp như bình thường. Không đủ 50k thì tung như thường.
 - **Ô đăng cai (Cúp):** dừng ở đây được trả **50k** để chọn 1 thành phố hoặc Homestay của mình làm nơi đăng cai.
   - Cả bàn chỉ có 1 nơi đăng cai. Người khác đăng cai thì Cúp chuyển sang ô của họ.
-  - Hệ số tăng mỗi lần **có người đăng cai** (cả bàn dùng chung một thang): **[CẦN CHỐT]** ×2, ×3, ×4, ×6, ×8, ×12 rồi giữ ×12.
+  - Hệ số tăng mỗi lần **có người đăng cai** (cả bàn dùng chung một thang): ×2, ×3, ×4, ×6, ×8, ×12 rồi giữ ×12.
 - **Đóng quỹ:** nộp 10% tổng giá trị đất + nhà đang có (theo số đã đầu tư), làm tròn lên 10k.
 
 ## 7. Thẻ Vận may
 
-Số lượng và giá trị ở `shared/src/clb30/cards.ts`. Bộ đề xuất (16 thẻ):
+Số lượng và giá trị ở `packages/engine/src/cards.ts`. Bộ đề xuất (16 thẻ):
 
 | Thẻ               | Số lá | Hiệu ứng                                                                             |
 | ----------------- | ----- | ------------------------------------------------------------------------------------ |
 | Thưởng            | 2     | +100k / +200k                                                                        |
 | Phạt              | 2     | −100k / −150k                                                                        |
 | Động đất          | 1     | Hạ 1 cấp nhà một ô của đối thủ (người rút chọn); Hotel → Nhà 3                       |
-| Khiên             | 2     | Giữ thẻ; **[CẦN CHỐT]** chặn 1 lần bị thẻ tấn công nhắm vào (tự dùng)                |
+| Khiên             | 2     | Giữ thẻ; tự chặn 1 lần bị thẻ tấn công nhắm vào. Không chặn tiền thuê                |
 | Cúp điện          | 1     | 1 ô của đối thủ không thu thuê trong 2 vòng lượt                                     |
 | Tặng quà          | 1     | Chuyển 100k cho người có ít tiền nhất (2 đấu 2: chỉ nhắm đối thủ)                    |
 | Đi tới ô bất kỳ   | 1     | Chọn ô để đi tới (đi tiến, qua Xuất phát vẫn nhận lương)                             |
