@@ -18,10 +18,11 @@ import {
   type Level,
   type PlayerSetup,
 } from '@clb30/engine';
-import { useMemo, useState } from 'react';
-import { Board, tileName } from './Board';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Board, initial, tileName } from './Board';
 import { describe, vi } from './content/vi';
 import { clock, money } from './format';
+import { Die } from './ui';
 import { useLocalGame } from './useLocalGame';
 
 interface Props {
@@ -30,8 +31,6 @@ interface Props {
   onExit: () => void;
   onRestart: () => void;
 }
-
-const DICE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
   const rules = useMemo(() => ({ durationMinutes }), [durationMinutes]);
@@ -69,8 +68,11 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
     setInfo(i);
   };
 
-  const names = (id: string) => game.players.find((p) => p.id === id)?.name ?? id;
-  const tname = (i: number) => tileName(tileDef(game, i));
+  const names = useCallback(
+    (id: string) => game.players.find((p) => p.id === id)?.name ?? id,
+    [game.players],
+  );
+  const tname = useCallback((i: number) => tileName(tileDef(game, i)), [game]);
   const lines = g.log
     .map((ev: GameEvent) => describe(ev, names, tname, money))
     .filter((x): x is string => !!x)
@@ -79,24 +81,37 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
     const r = [...g.lastEvents].reverse().find((e) => e.type === 'roll');
     return r && r.type === 'roll' ? r.dice : game.lastDice;
   })();
+  const toast = useToast(g.log, names, tname);
 
   const turnLeft = g.deadline ? g.deadline - g.now : null;
+  const turnTotal =
+    (['roll', 'jail', 'travel'].includes(ph.kind)
+      ? game.rules.rollSeconds
+      : game.rules.decideSeconds) * 1000;
   const gameLeft = g.endsAt ? g.endsAt - g.now : null;
 
   const center = (
     <div className="center-inner">
-      <div className="center-title">{vi.appName}</div>
+      <div className="center-logo">
+        <span>CLB</span>
+        <b>30</b>
+      </div>
       <div className="turn" style={{ color: cur.color }}>
         {game.phase.kind === 'gameOver' ? vi.game.gameOver : vi.game.turnOf(cur.name)}
       </div>
       {dice && (
-        <div className={busy ? 'dice rolling' : 'dice'}>
-          <span>{DICE[dice[0]]}</span>
-          <span>{DICE[dice[1]]}</span>
+        <div className="dice">
+          <Die value={dice[0]} rolling={busy} />
+          <Die value={dice[1]} rolling={busy} />
+        </div>
+      )}
+      {toast && (
+        <div key={toast.id} className={`toast ${toast.tone}`}>
+          {toast.text}
         </div>
       )}
       <ul className="log">
-        {lines.map((l, k) => (
+        {lines.slice(-3).map((l, k) => (
           <li key={`${g.log.length}-${k}`}>{l}</li>
         ))}
       </ul>
@@ -106,15 +121,41 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
   return (
     <div className="game">
       <div className="topbar">
-        <button className="ghost" onClick={() => confirm(vi.game.confirmLeave) && onExit()}>
+        <button className="ghost icon" onClick={() => confirm(vi.game.confirmLeave) && onExit()}>
           ←
         </button>
-        <span className="clock">
-          {gameLeft !== null && `${vi.game.timeLeft} ${clock(gameLeft)}`}
-        </span>
+        <span className="clock">{gameLeft !== null && `⏱ ${clock(gameLeft)}`}</span>
         <button className="ghost" onClick={() => setShowRules(true)}>
           {vi.game.rulesOfGame}
         </button>
+      </div>
+
+      <div className="players">
+        {game.players.map((p) => (
+          <div
+            key={p.id}
+            className={['pchip', p.id === cur.id ? 'active' : '', p.bankrupt ? 'out' : ''].join(
+              ' ',
+            )}
+            style={{ ['--pc' as string]: p.color }}
+          >
+            <span className="pavatar">{initial(p.name)}</span>
+            <span className="pinfo">
+              <span className="pname">
+                {p.name}
+                {p.inJail && ' ☕'}
+                {p.shields > 0 && ` 🛡${p.shields > 1 ? p.shields : ''}`}
+                {p.jailCards > 0 && ' 🎫'}
+              </span>
+              <span className="pmoney">{p.bankrupt ? vi.game.bankrupt : money(p.cash)}</span>
+              {!p.bankrupt && (
+                <span className="pworth">
+                  {vi.game.worth} {money(netWorth(game, p.id))}
+                </span>
+              )}
+            </span>
+          </div>
+        ))}
       </div>
 
       <Board game={game} pos={g.pos} selectable={selectable} onTile={onTile} center={center} />
@@ -124,46 +165,15 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
           <ActionPanel game={game} act={act} disabled={!canAct} />
         ) : (
           <div className="waiting">
-            {game.phase.kind === 'gameOver' ? '' : vi.game.turnOf(cur.name)}…
+            {game.phase.kind === 'gameOver' ? '' : `${vi.game.turnOf(cur.name)}…`}
           </div>
         )}
         {canAct && turnLeft !== null && (
           <div
             className="countdown"
-            style={{ width: `${Math.max(0, Math.min(100, (turnLeft / 20000) * 100))}%` }}
+            style={{ width: `${Math.max(0, Math.min(100, (turnLeft / turnTotal) * 100))}%` }}
           />
         )}
-      </div>
-
-      <div className="players">
-        {game.players.map((p) => (
-          <div
-            key={p.id}
-            className={['pcard', p.id === cur.id ? 'active' : '', p.bankrupt ? 'out' : ''].join(
-              ' ',
-            )}
-            style={{ borderColor: p.color }}
-          >
-            <div className="pname">
-              <span className="dot" style={{ background: p.color }} />
-              {p.name}
-              {p.bot && <small> · {vi.home.botLevels[p.bot]}</small>}
-            </div>
-            {p.bankrupt ? (
-              <div className="pmoney">{vi.game.bankrupt}</div>
-            ) : (
-              <>
-                <div className="pmoney">{money(p.cash)}</div>
-                <div className="pworth">
-                  {vi.game.worth}: {money(netWorth(game, p.id))}
-                  {p.inJail && ` · ${vi.game.inJail}`}
-                  {p.shields > 0 && ` · 🛡${p.shields}`}
-                  {p.jailCards > 0 && ` · 🎫`}
-                </div>
-              </>
-            )}
-          </div>
-        ))}
       </div>
 
       {info !== null && <TileInfo game={game} index={info} onClose={() => setInfo(null)} />}
@@ -173,6 +183,47 @@ export function Game({ players, durationMinutes, onExit, onRestart }: Props) {
       )}
     </div>
   );
+}
+
+interface Toast {
+  id: number;
+  text: string;
+  tone: 'good' | 'bad' | 'info';
+}
+
+/** Thông báo nổi ở giữa bàn cho sự kiện quan trọng vừa xảy ra */
+function useToast(log: GameEvent[], who: (id: string) => string, tile: (i: number) => string) {
+  const [toast, setToast] = useState<Toast | null>(null);
+  const seen = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => {
+    const fresh = log.slice(seen.current);
+    seen.current = log.length;
+    let t: Omit<Toast, 'id'> | null = null;
+    for (const ev of fresh) {
+      if (ev.type === 'rent') t = { text: `${who(ev.from)} −${money(ev.amount)}`, tone: 'bad' };
+      else if (ev.type === 'buy')
+        t = { text: `${who(ev.player)} mua ${tile(ev.tile)}`, tone: 'good' };
+      else if (ev.type === 'build')
+        t = { text: `${tile(ev.tile)}: ${vi.levels[ev.level]}`, tone: 'good' };
+      else if (ev.type === 'buyback')
+        t = { text: `${who(ev.player)} mua lại ${tile(ev.tile)}!`, tone: 'bad' };
+      else if (ev.type === 'cupHost') t = { text: `🏆 ${tile(ev.tile)} ×${ev.mult}`, tone: 'info' };
+      else if (ev.type === 'card')
+        t = { text: `${vi.tiles.chance}: ${vi.cards[ev.card]}`, tone: 'info' };
+      else if (ev.type === 'jail') t = { text: `☕ ${who(ev.player)}`, tone: 'info' };
+      else if (ev.type === 'bankrupt')
+        t = { text: `${who(ev.player)} ${vi.game.bankrupt.toLowerCase()}`, tone: 'bad' };
+      else if (ev.type === 'salary' && !t) t = { text: `+${money(ev.amount)}`, tone: 'good' };
+    }
+    if (!t) return;
+    setToast({ ...t, id: Date.now() });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 1800);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [log]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return toast;
 }
 
 function ActionPanel({
@@ -229,38 +280,15 @@ function ActionPanel({
         </>
       );
     case 'buy':
-    case 'build': {
-      const def = tileDef(game, ph.tile);
-      const from = ph.kind === 'buy' ? -1 : game.tiles[ph.tile]!.level;
-      const title = ph.kind === 'buy' ? G.buyTitle(tileName(def)) : G.buildTitle(tileName(def));
-      const levels: Level[] = [];
-      if (def.kind === 'resort') levels.push(0);
-      else for (let l = from + 1; l <= ph.maxLevel; l++) levels.push(l as Level);
+    case 'build':
       return (
-        <>
-          <p className="ptitle">{title}</p>
-          <div className="levels-grid">
-            {levels.map((l) => {
-              const cost = def.kind === 'resort' ? (def.price ?? 0) : upgradeCost(def, from, l);
-              const a: Action =
-                ph.kind === 'buy' ? { type: 'BUY', level: l } : { type: 'BUILD', level: l };
-              return (
-                <button
-                  key={l}
-                  className="lvl"
-                  disabled={disabled || cost > p.cash}
-                  onClick={() => act(a)}
-                >
-                  <b>{def.kind === 'resort' ? vi.tiles.resort : vi.levels[l]}</b>
-                  <span>{money(cost)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="row">{btn(G.pass, { type: 'PASS' })}</div>
-        </>
+        <BuyPanel
+          key={`${game.turn}-${ph.tile}-${ph.kind}`}
+          game={game}
+          act={act}
+          disabled={disabled}
+        />
       );
-    }
     case 'buyback':
       return (
         <>
@@ -458,6 +486,84 @@ function GameOver({
             {vi.game.home}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Bảng mua / xây: tích các cấp muốn có, xem tổng tiền, bấm một lần */
+function BuyPanel({
+  game,
+  act,
+  disabled,
+}: {
+  game: GameState;
+  act: (a: Action) => void;
+  disabled: boolean;
+}) {
+  const ph = game.phase;
+  const p = currentPlayer(game);
+  const tile = ph.kind === 'buy' || ph.kind === 'build' ? ph.tile : 0;
+  const def = tileDef(game, tile);
+  const from = ph.kind === 'buy' ? -1 : game.tiles[tile]!.level;
+  const max = ph.kind === 'buy' || ph.kind === 'build' ? ph.maxLevel : 0;
+  const levels: Level[] = [];
+  if (def.kind === 'resort') levels.push(0);
+  else for (let l = Math.max(0, from + 1); l <= max; l++) levels.push(l as Level);
+  const cost = (to: Level) =>
+    def.kind === 'resort' ? (def.price ?? 0) : upgradeCost(def, from, to);
+  // Mặc định: cấp cao nhất đủ tiền
+  const affordable = levels.filter((l) => cost(l) <= p.cash);
+  const [target, setTarget] = useState<Level | null>(affordable[affordable.length - 1] ?? null);
+  const color = mapOf(game).groups.find((x) => x.id === def.group)?.color ?? 'var(--brand)';
+  const G = vi.game;
+  if (ph.kind !== 'buy' && ph.kind !== 'build') return null;
+  const total = target === null ? 0 : cost(target);
+  const action: Action | null =
+    target === null
+      ? null
+      : ph.kind === 'buy'
+        ? { type: 'BUY', level: target }
+        : { type: 'BUILD', level: target };
+  return (
+    <div className="buy">
+      <div className="buy-head" style={{ ['--gc' as string]: color }}>
+        <b>{ph.kind === 'buy' ? G.buyTitle(tileName(def)) : G.buildTitle(tileName(def))}</b>
+        <span>
+          {G.cash}: {money(p.cash)}
+        </span>
+      </div>
+      <div className="levels-grid">
+        {levels.map((l) => {
+          const on = target !== null && l <= target;
+          const ok = cost(l) <= p.cash;
+          return (
+            <button
+              key={l}
+              className={on ? 'lvl on' : 'lvl'}
+              disabled={disabled || !ok}
+              onClick={() =>
+                setTarget(target === l && l > Math.max(0, from + 1) ? ((l - 1) as Level) : l)
+              }
+            >
+              <span className="check">{on ? '✓' : ''}</span>
+              <b>{def.kind === 'resort' ? vi.tiles.resort : vi.levels[l]}</b>
+              <span>+{money(def.kind === 'resort' ? (def.price ?? 0) : stepCost(def, l))}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="row">
+        <button
+          className="primary big"
+          disabled={disabled || !action || total > p.cash}
+          onClick={() => action && act(action)}
+        >
+          {ph.kind === 'buy' ? G.buy : G.build} · {money(total)}
+        </button>
+        <button className="secondary" disabled={disabled} onClick={() => act({ type: 'PASS' })}>
+          {G.pass}
+        </button>
       </div>
     </div>
   );

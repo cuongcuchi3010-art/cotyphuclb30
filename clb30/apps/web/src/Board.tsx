@@ -2,6 +2,7 @@ import { cupMult, mapOf, rentOf, type GameState, type TileDef } from '@clb30/eng
 import type { ReactNode } from 'react';
 import { vi } from './content/vi';
 import { money } from './format';
+import { Buildings, Pawn } from './ui';
 
 /** Bàn 9 × 9 ô lưới: Xuất phát góc dưới phải, đi ngược chiều kim đồng hồ */
 export function gridPos(i: number): { row: number; col: number } {
@@ -49,6 +50,7 @@ export function Board({ game, pos, selectable, onTile, center }: Props) {
               corner ? 'corner' : SIDE_CLASS[def.side],
               `kind-${def.kind}`,
               sel ? 'selectable' : '',
+              t.owner ? 'owned' : '',
               selectable.length && !sel ? 'dim' : '',
             ].join(' ')}
             style={{
@@ -69,9 +71,7 @@ export function Board({ game, pos, selectable, onTile, center }: Props) {
                 {t.owner ? money(rentOf(game, def.index)) : money(def.price ?? 0)}
               </span>
             )}
-            {t.owner && def.kind === 'city' && (
-              <span className="levels">{t.level === 4 ? 'H' : '▮'.repeat(t.level) || '·'}</span>
-            )}
+            {t.owner && <Buildings level={def.kind === 'city' ? t.level : 0} color={owner!} />}
             {t.festival && <span className="badge fest">🎉</span>}
             {game.cup.tile === def.index && <span className="badge cup">×{cupMult(game)}</span>}
             {t.blackout > 0 && <span className="badge dark">⚡</span>}
@@ -88,18 +88,23 @@ export function Board({ game, pos, selectable, onTile, center }: Props) {
           return (
             <span
               key={p.id}
-              className="token"
+              className={p.id === game.players[game.current]?.id ? 'token current' : 'token'}
               style={{
-                left: `calc(${((col + 0.5) / 9) * 100}% + ${dx * 7}px)`,
-                top: `calc(${((row + 0.5) / 9) * 100}% + ${dy * 7}px)`,
-                background: p.color,
+                left: `calc(${((col + 0.5) / 9) * 100}% + ${dx * 6}px)`,
+                top: `calc(${((row + 0.5) / 9) * 100}% + ${dy * 5}px)`,
               }}
               title={p.name}
             >
-              {p.name.slice(0, 1).toUpperCase()}
+              <Pawn color={p.color} label={initial(p.name)} />
             </span>
           );
         })}
     </div>
   );
+}
+
+/** Chữ cái đầu của từ cuối trong tên: "Bot Tèo" → "T" */
+export function initial(name: string): string {
+  const last = name.trim().split(/\s+/).pop() ?? '?';
+  return last.slice(0, 1).toUpperCase();
 }
